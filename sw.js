@@ -1,4 +1,4 @@
-const CACHE_NAME = "exenos-grid-v4";
+const CACHE_NAME = "exenos-grid-v5";
 const SHELL = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
