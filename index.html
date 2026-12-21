@@ -253,7 +253,7 @@
     <button id="send" type="submit" disabled>EXEC</button>
   </form>
 
-  <script>...</script>
+  <script type="module">
     const MODES = [
       {
         name: "SAM FLYNN",
@@ -363,7 +363,6 @@
       return span;
     }
 
-    // Moon phase calculation (offline astronomy)
     function moonPhaseName(date = new Date()) {
       const synodic = 29.53058867;
       const ref = Date.UTC(2000, 0, 6, 18, 14, 0);
@@ -431,7 +430,6 @@
       }, () => fallbackSync("GPS denied"));
     }
 
-    // Armory infinite synth theme + cinematic TTS
     let audioCtx = null;
     let armoryTimer = null;
     let armoryOn = false;
@@ -529,7 +527,6 @@
       applyMode(true);
     }
 
-    // Sensors
     const sensorsEl = document.getElementById("sensors");
     const camEl = document.getElementById("cam");
     const senseText = document.getElementById("sense-text");
@@ -563,4 +560,8 @@
         sensorsEl.style.display = "none";
         btn.textContent = "SCAN";
         btn.classList.remove("active");
-        
+        return;
+      }
+      sensorsEl.style.display = "block";
+      btn.textContent = "STOP";
+      btn.classList.add("ac
