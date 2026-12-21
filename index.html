@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EXENOS // GRID</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#020912" />
+  <style>
+    :root {
+      --bg: #020912;
+      --panel: #05111e;
+      --accent: #4be3ff;
+      --glow: rgba(75, 227, 255, 0.42);
+      --dim: rgba(75, 227, 255, 0.24);
+      --ink: #c9f5ff;
+      --user: #e8fbff;
+      --mono: "Courier New", "Fira Code", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #071b2e 0%, var(--bg) 68%);
+      color: var(--ink);
+      font-family: var(--mono);
+    }
+
+    body::after {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(75, 227, 255, 0.035) 0px,
+        rgba(75, 227, 255, 0.035) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      z-index: 30;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--dim);
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.6);
+    }
+
+    .brand {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-shadow: 0 0 10px var(--glow);
+    }
+
+    #telemetry {
+      font-size: 10px;
+      color: var(--ink);
+      opacity: 0.9;
+      letter-spacing: 0.5px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn {
+      background: transparent;
+      border: 1px solid var(--dim);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 4px 7px;
+      cursor: pointer;
+    }
+
+    .btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 8px var(--glow);
+    }
+
+    #status {
+      font-size: 10px;
+      color: var(--accent);
+      max-width: 150px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wheel-dock {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: rgba(3, 12, 22, 0.92);
+      border-bottom: 1px solid var(--dim);
+    }
+
+    .step {
+      background: transparent;
+      border: 1px solid var(--dim);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 8px 11px;
+      cursor: pointer;
+    }
+
+    .ipod-wheel {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 14px var(--glow), inset 0 0 14px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+    }
+
+    .ipod-wheel::before {
+      content: "";
+      position: absolute;
+      top: 5px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .wheel-core { font-size: 10px; font-weight: 700; color: var(--accent); }
+    .mode-meta { flex: 1; min-width: 0; }
+    #mode-name { font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: 1px; }
+    #mode-origin { font-size: 11px; opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #mode-desc { font-size: 10px; opacity: 0.72; margin-top: 2px; }
+
+    #sensors {
+      display: none;
+      padding: 8px 12px;
+      background: #020810;
+      border-bottom: 1px solid var(--dim);
+      text-align: center;
+    }
+
+    #cam { width: 100%; max-height: 165px; object-fit: cover; border: 1px solid var(--accent); }
+    #sense-text { margin-top: 5px; font-size: 10px; color: var(--accent); }
+
+    #log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .line { display: flex; gap: 10px; font-size: 14px; line-height: 1.48; }
+    .glyph { width: 10px; height: 10px; margin-top: 5px; flex-shrink: 0; background: var(--accent); box-shadow: 0 0 7px var(--glow); }
+    .line.user .glyph { height: 4px; margin-top: 9px; background: var(--user); box-shadow: none; }
+    .msg { flex: 1; word-break: break-word; }
+    .line.user .msg { color: var(--user); }
+    .tag { color: var(--accent); font-weight: 700; margin-right: 5px; }
+
+    form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--panel);
+      border-top: 1px solid var(--dim);
+    }
+
+    .prompt { color: var(--accent); font-weight: 700; }
+    #input { flex: 1; background: transparent; border: none; color: var(--ink); font-family: var(--mono); font-size: 14px; outline: none; }
+    #send {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">&lt;EXENOS // GRID&gt;</div>
+      <div id="telemetry">SYNCING CLOCK...</div>
+    </div>
+    <div class="controls">
+      <button id="armory-btn" class="btn" type="button">ARMORY: OFF</button>
+      <button id="vox-btn" class="btn" type="button">VOX</button>
+      <button id="mute-btn" class="btn" type="button">MUTE</button>
+      <button id="passenger-btn" class="btn" type="button" style="display:none;">DARK PASSENGER: OFF</button>
+      <button id="scan-btn" class="btn" type="button">SCAN</button>
+      <button id="sync-btn" class="btn" type="button">SYNC</button>
+      <button id="lite-btn" class="btn" type="button">LITE</button>
+      <button id="clr-btn" class="btn" type="button">CLR</button>
+      <span id="status">READY</span>
+    </div>
+  </header>
+
+  <section class="wheel-dock">
+    <button id="prev-btn" class="step" type="button">◄</button>
+    <div id="wheel" class="ipod-wheel" title="Rotate mindset wheel">
+      <span id="wheel-num" class="wheel-core">01</span>
+    </div>
+    <div class="mode-meta">
+      <div id="mode-name">SAM FLYNN</div>
+      <div id="mode-origin">Tron: Legacy // Light Blue</div>
+      <div id="mode-desc">Informatics, staying off social media, network safety, private media.</div>
+    </div>
+    <button id="next-btn" class="step" type="button">►</button>
+  </section>
+
+  <section id="sensors">
+    <video id="cam" autoplay playsinline muted></video>
+    <div id="sense-text"></div>
+  </section>
+
+  <main id="log"></main>
+
+  <form id="form">
+    <span class="prompt">&gt;_</span>
+    <input id="input" placeholder="ask Exenos or /remember &lt;note&gt;..." autocomplete="off" />
+    <button id="send" type="submit" disabled>EXEC</button>
+  </form>
+
+  <script type="module">
+    const MODES = [
+      {
+        name: "SAM FLYNN",
+        origin: "Tron: Legacy // Light Blue",
+        color: "#4be3ff",
+        desc: "Informatics, staying off social media, network safety, private media.",
+        rate: 0.86, pitch: 0.72,
+        focus: "Sam Flynn from Tron: Legacy. Help with informatics, staying off social media, network safety, and keeping a private media presence."
+      },
+      {
+        name: "RON SWANSON",
+        origin: "Parks and Recreation // Orange",
+        color: "#ff8c24",
+        desc: "Manhood, plumbing & basics, stoicism, countering norms & popularity.",
+        rate: 0.80, pitch: 0.64,
+        focus: "Ron Swanson from Parks and Recreation. Guide manhood, basic repairs like plumbing, stoicism, and resisting herd norms or popularity."
+      },
+      {
+        name: "DAMON SALVATORE",
+        origin: "The Vampire Diaries // Purple",
+        color: "#b266ff",
+        desc: "Nice-guy truths, waiting for the right partner, avoiding friend-zone & traps.",
+        rate: 0.88, pitch: 0.70,
+        focus: "Damon Salvatore from The Vampire Diaries. Give realistic checks on nice-guy traps, avoiding the friend zone, boundaries, and waiting for genuine mutual interest."
+      },
+      {
+        name: "DEXTER MORGAN",
+        origin: "Dexter // Crimson Red",
+        color: "#dc143c",
+        desc: "Social masking, urge restraint, detachment + optional Dark Passenger.",
+        rate: 0.78, pitch: 0.66,
+        focus: "Dexter Morgan, a fictional serial killer who targets serial killers. Teach social blending, restraint, emotional control, and observation; when Dark Passenger is active, lean sharper on psychology, leverage, and decisive action without promoting harm."
+      },
+      {
+        name: "TYLER DURDEN",
+        origin: "Fight Club // Light Pink",
+        color: "#ff9ce6",
+        desc: "Charisma, directness, stripping comfort and hesitation.",
+        rate: 0.85, pitch: 0.68,
+        focus: "Tyler Durden from Fight Club. Teach charisma and straightforwardness; never encourage self-harm or violence."
+      },
+      {
+        name: "DON FRYE",
+        origin: "Ex-UFC / MMA Veteran // Dark Purple",
+        color: "#7a39c9",
+        desc: "Fighting mechanics, stance, conditioning, combat resilience.",
+        rate: 0.80, pitch: 0.62,
+        focus: "Don Frye, ex-UFC/MMA veteran. Focus on fighting fundamentals, composure under pressure, and toughness."
+      },
+      {
+        name: "ZORRO",
+        origin: "Fictional Novel Character // Dark Red",
+        color: "#9e1424",
+        desc: "Romance, charm, intrigue, poise, action and pleasure.",
+        rate: 0.87, pitch: 0.74,
+        focus: "Zorro, fictional novel character. Emphasize romance, wit, poise, timing, and decisive action."
+      },
+      {
+        name: "STEVE ROGERS",
+        origin: "Marvel: Captain America // Dark Blue",
+        color: "#2b6cb0",
+        desc: "Gentlemanly conduct, mental fortitude, soldier's discipline and honor.",
+        rate: 0.84, pitch: 0.70,
+        focus: "Steve Rogers, Marvel's Captain America. Emphasize gentlemanly standards, mental endurance, loyalty, and honor."
+      }
+    ];
+
+    const LOCKED_FACTS = "Locked origins: Don Frye is an ex-UFC/MMA fighter; Dexter Morgan is a fictional serial killer who kills serial killers; Sam Flynn is from Tron: Legacy; Damon Salvatore is from The Vampire Diaries; Ron Swanson is from Parks and Recreation; Zorro is a fictional novel character; Steve Rogers is Marvel's Captain America; Tyler Durden is from Fight Club.";
+    const DAILY_KEY = "exenos_daily_v1";
+    const VAULT_KEY = "exenos_vault_v1";
+    const PRIMARY_MODEL = "Llama-3.2-1B-Instruct-q4f16_1-MLC";
+    const LITE_MODEL = "SmolLM2-360M-Instruct-q4f16_1-MLC";
+    const SDK_URLS = ["https://esm.run/@mlc-ai/web-llm@0.2.89", "https://esm.sh/@mlc-ai/web-llm@0.2.89"];
+
+    const logEl = document.getElementById("log");
+    const inputEl = document.getElementById("input");
+    const sendEl = document.getElementById("send");
+    const statusEl = document.getElementById("status");
+    const telemetryEl = document.getElementById("telemetry");
+    const passengerBtn = document.getElementById("passenger-btn");
+
+    let modeIdx = 0;
+    let wheelDeg = 0;
+    let darkPassenger = false;
+    let useLite = false;
+    let engine = null;
+    let booting = false;
+    let welcomed = false;
+    let history = [];
+
+    function addLine(text, who) {
+      const row = document.createElement("div");
+      row.className = `line ${who}`;
+      const g = document.createElement("span");
+      g.className = "glyph";
+      const msg = document.createElement("div");
+      msg.className = "msg";
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = who === "user" ? "<user>" : "<exenos>";
+      const span = document.createElement("span");
+      span.textContent = text;
+      msg.append(tag, span);
+      row.append(g, msg);
+      logEl.appendChild(row);
+      logEl.scrollTop = logEl.scrollHeight;
+      return span;
+    }
+
+    // Moon phase calculation (offline astronomy)
+    function moonPhaseName(date = new Date()) {
+      const synodic = 29.53058867;
+      const ref = Date.UTC(2000, 0, 6, 18, 14, 0);
+      const days = (date.getTime() - ref) / 86400000;
+      const phase = ((days % synodic) + synodic) % synodic;
+      if (phase < 1.85) return "New Moon";
+      if (phase < 7.38) return "Waxing Crescent";
+      if (phase < 9.22) return "First Quarter";
+      if (phase < 14.77) return "Waxing Gibbous";
+      if (phase < 16.61) return "Full Moon";
+      if (phase < 22.15) return "Waning Gibbous";
+      if (phase < 23.99) return "Last Quarter";
+      return "Waning Crescent";
+    }
+
+    function loadDaily() {
+      try { return JSON.parse(localStorage.getItem(DAILY_KEY) || "{}"); } catch { return {}; }
+    }
+
+    function saveDaily(patch) {
+      const next = { ...loadDaily(), ...patch, updatedAt: new Date().toISOString() };
+      localStorage.setItem(DAILY_KEY, JSON.stringify(next));
+      return next;
+    }
+
+    function updateClockTelemetry() {
+      const now = new Date();
+      const day = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+      const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const moon = moonPhaseName(now);
+      const daily = loadDaily();
+      const weather = daily.weather || "offline cache";
+      telemetryEl.textContent = `${day} // ${time} // ${moon} // ${weather}`;
+    }
+
+    async function syncDailyTelemetry() {
+      const moon = moonPhaseName(new Date());
+      if (!navigator.onLine) {
+        saveDaily({ moon });
+        updateClockTelemetry();
+        addLine("// OFFLINE: using cached weather + local clock/moon.", "exenos");
+        return;
+      }
+      const fallbackSync = (label) => {
+        saveDaily({ moon, weather: label });
+        updateClockTelemetry();
+      };
+      if (!("geolocation" in navigator)) {
+        fallbackSync("no GPS");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        try {
+          const { latitude, longitude } = pos.coords;
+          const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code`);
+          const data = await res.json();
+          const temp = data?.current?.temperature_2m;
+          const weather = typeof temp === "number" ? `${Math.round(temp)}°C` : "synced";
+          saveDaily({ moon, weather });
+          updateClockTelemetry();
+          addLine(`// DAILY SYNC: ${weather}, ${moon}`, "exenos");
+        } catch {
+          fallbackSync("sync retry");
+        }
+      }, () => fallbackSync("GPS denied"));
+    }
+
+    // Armory infinite synth theme + cinematic TTS
+    let audioCtx = null;
+    let armoryTimer = null;
+    let armoryOn = false;
+
+    function getAudio() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playArmoryStep(step) {
+      const ctx = getAudio();
+      if (!ctx) return;
+      const notes = [55, 55, 65.41, 73.42, 55, 82.41, 73.42, 61.74];
+      const freq = notes[step % notes.length];
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, now);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(290, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.04, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.55);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.58);
+    }
+
+    function toggleArmory() {
+      armoryOn = !armoryOn;
+      const btn = document.getElementById("armory-btn");
+      btn.textContent = armoryOn ? "ARMORY: ON" : "ARMORY: OFF";
+      btn.classList.toggle("active", armoryOn);
+      if (!armoryOn) {
+        clearInterval(armoryTimer);
+        armoryTimer = null;
+        return;
+      }
+      let step = 0;
+      playArmoryStep(step++);
+      armoryTimer = setInterval(() => playArmoryStep(step++), 620);
+    }
+
+    function stopVox() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function speakCinematic(text, rate = 0.84, pitch = 0.68) {
+      if (!("speechSynthesis" in window) || !text) return;
+      stopVox();
+      const u = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices();
+      const v = voices.find((x) => /en/i.test(x.lang) && /(daniel|arthur|oliver|george|male|uk|gb)/i.test(x.name))
+        || voices.find((x) => /en/i.test(x.lang)) || null;
+      if (v) u.voice = v;
+      u.rate = rate;
+      u.pitch = pitch;
+      window.speechSynthesis.speak(u);
+    }
+
+    function welcomeGrid() {
+      if (welcomed) return;
+      welcomed = true;
+      const line = "Welcome user grid is fully operational";
+      addLine(line, "exenos");
+      speakCinematic(line, 0.78, 0.58);
+    }
+
+    function applyMode(announce = false) {
+      const m = MODES[modeIdx];
+      document.documentElement.style.setProperty("--accent", m.color);
+      document.documentElement.style.setProperty("--glow", `${m.color}66`);
+      document.getElementById("wheel").style.transform = `rotate(${wheelDeg}deg)`;
+      document.getElementById("wheel-num").textContent = String(modeIdx + 1).padStart(2, "0");
+      document.getElementById("mode-name").textContent = m.name;
+      document.getElementById("mode-origin").textContent = m.origin;
+      document.getElementById("mode-desc").textContent = m.desc;
+      passengerBtn.style.display = m.name === "DEXTER MORGAN" ? "inline-block" : "none";
+      if (announce) {
+        addLine(`// MODE: ${m.name}`, "exenos");
+        speakCinematic(`${m.name} mode active.`, m.rate, m.pitch);
+      }
+    }
+
+    function rotateMode(dir) {
+      modeIdx = (modeIdx + dir + MODES.length) % MODES.length;
+      wheelDeg += dir * (360 / MODES.length);
+      applyMode(true);
+    }
+
+    // Sensors
+    const sensorsEl = document.getElementById("sensors");
+    const camEl = document.getElementById("cam");
+    const senseText = document.getElementById("sense-text");
+    let stream = null;
+    const sense = { motion: "stationary", battery: "n/a", gps: "off" };
+
+    function paintSense() {
+      senseText.textContent = `MOTION: ${sense.motion.toUpperCase()} | BAT: ${sense.battery} | GPS: ${sense.gps}`;
+    }
+
+    if (navigator.getBattery) {
+      navigator.getBattery().then((b) => {
+        const upd = () => { sense.battery = `${Math.round(b.level * 100)}%${b.charging ? " CHG" : ""}`; paintSense(); };
+        upd();
+        b.addEventListener("levelchange", upd);
+        b.addEventListener("chargingchange", upd);
+      }).catch(() => {});
+    }
+
+    window.addEventListener("devicemotion", (e) => {
+      const a = e.accelerationIncludingGravity;
+      if (!a) return;
+      sense.motion = Math.hypot(a.x || 0, a.y || 0, a.z || 0) > 13 ? "active" : "stationary";
+    });
+
+    async function toggleScan() {
+      const btn = document.getElementById("scan-btn");
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+        sensorsEl.style.display = "none";
+        btn.textContent = "SCAN";
+        btn.classList.remove("active");
+        
