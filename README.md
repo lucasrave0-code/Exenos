@@ -1,2 +1,0 @@
-# Exenos
-An offline assistant 
