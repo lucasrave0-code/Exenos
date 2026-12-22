@@ -253,7 +253,17 @@
     <button id="send" type="submit" disabled>EXEC</button>
   </form>
 
-  <script type="module">
+  <script>
+  window.addEventListener("error", function (e) {
+    var el = document.getElementById("telemetry");
+    if (el) el.textContent = "ERR: " + (e.message || "script failed");
+  });
+  window.addEventListener("unhandledrejection", function (e) {
+    var el = document.getElementById("telemetry");
+    if (el) el.textContent = "ERR: " + (e.reason && e.reason.message ? e.reason.message : "promise failed");
+  });
+  </script>
+  
     const MODES = [
       {
         name: "SAM FLYNN",
