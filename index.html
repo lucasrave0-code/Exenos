@@ -263,6 +263,21 @@
     if (el) el.textContent = "ERR: " + (e.reason && e.reason.message ? e.reason.message : "promise failed");
   });
   </script>
+  <script>
+  (function () {
+    const el = document.getElementById("telemetry");
+    if (!el) return;
+    function tick() {
+      const now = new Date();
+      const day = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+      const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      el.textContent = day + " // " + time + " // LIVE";
+    }
+    tick();
+    setInterval(tick, 1000);
+  })();
+  </script>
+  
   <script type="module">
     
     const MODES = [
