@@ -418,8 +418,43 @@
         }
       });
 
+            const KEY_STORAGE = "exenos_gemini_key_v1";
+
+      async function askCloudAI(prompt, mode) {
+        const apiKey = (localStorage.getItem(KEY_STORAGE) || "").trim();
+        if (!apiKey) return null;
+
+        const passengerNote =
+          mode.name === "DEXTER MORGAN" && darkPassenger
+            ? " Dark Passenger inner toggle is ON: sharper, colder analytical edge, still safe and non-violent."
+            : "";
+
+        const systemInstruction =
+          "You are Exenos running the " + mode.name + " mindset (" + mode.origin + "). " +
+          mode.desc + passengerNote + " Reply concisely in 1-3 sentences.";
+
+        const url =
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" +
+          encodeURIComponent(apiKey);
+
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ role: "user", parts: [{ text: prompt }] }]
+          })
+        });
+
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const text = parts.map(function (p) { return p.text || ""; }).join("").trim();
+        return text || null;
+      }
+
       if (sendEl) sendEl.disabled = false;
-      formEl?.addEventListener("submit", function (e) {
+      formEl?.addEventListener("submit", async function (e) {
         e.preventDefault();
         const val = (inputEl?.value || "").trim();
         if (!val) return;
@@ -429,8 +464,59 @@
           const note = val.slice(10).trim();
           localStorage.setItem("exenos_vault_v1", note);
           sayLog("// STORED: " + note, "exenos");
+        } else if (val.toLowerCase().startsWith("/key ")) {
+          const arg = val.slice(5).trim();
+          if (arg.toLowerCase() === "clear") {
+            localStorage.removeItem(KEY_STORAGE);
+            sayLog("// CLOUD KEY CLEARED (OFFLINE BRAIN ACTIVE)", "exenos");
+          } else if (arg.toLowerCase() === "status") {
+            const hasKey = Boolean(localStorage.getItem(KEY_STORAGE));
+            sayLog("// CLOUD AI: " + (hasKey ? "ARMED (LOCAL STORAGE)" : "OFFLINE ONLY"), "exenos");
+          } else {
+            localStorage.setItem(KEY_STORAGE, arg);
+            sayLog("// CLOUD KEY SAVED LOCALLY. HYBRID MODE ACTIVE.", "exenos");
+          }
         } else {
-          sayLog("UI, wheel, vault, voice, and Armory are active.", "exenos");
+          const m = MODES[idx];
+          const q = val.toLowerCase();
+          let reply = "";
+
+          if (q.includes("operational") || q.includes("online") || q.includes("status")) {
+            reply = m.name + " online. Grid telemetry, wheel, vault, and voice are all operational.";
+          } else if (q.includes("what can you do") || q.includes("help")) {
+            reply = "8 wheel mindsets, /remember <note>, /vault, /key <gemini_key>, ARMORY, VOX, MUTE, and SCAN.";
+          } else if (q.startsWith("/vault") || q.includes("my note") || q.includes("what did i remember")) {
+            const saved = localStorage.getItem("exenos_vault_v1");
+            reply = saved ? "Vault recall: " + saved : "Vault is empty. Save something with /remember <note>.";
+          } else if (q.includes("time") || q.includes("date")) {
+            reply = "Current grid time: " + new Date().toLocaleString() + ".";
+          } else {
+            try {
+              const cloudReply = await askCloudAI(val, m);
+              if (cloudReply) reply = cloudReply;
+            } catch (err) {
+              sayLog("// CLOUD FALLBACK (" + err.message + ") -> LOCAL BRAIN", "exenos");
+            }
+
+            if (!reply) {
+              const fallback = {
+                "SAM FLYNN": "Keep your footprint small. Define the exact problem and we'll cut through the noise.",
+                "RON SWANSON": "State your issue plainly. Fix what's broken, ignore the trend, move on.",
+                "DAMON SALVATORE": "Stop playing it safe. Say what you actually want and stop waiting around.",
+                "DEXTER MORGAN": darkPassenger
+                  ? "Dark Passenger active. Observe the pattern, control the impulse, stay precise."
+                  : "Stay composed. Separate the emotion from the facts and handle it cleanly.",
+                "TYLER DURDEN": "Drop the hesitation. You already know what you're avoiding—say it straight.",
+                "DON FRYE": "Chin down, hands up, keep moving forward. What's the real obstacle?",
+                "ZORRO": "Grace under pressure. Read the room, pick your moment, then strike cleanly.",
+                "STEVE ROGERS": "Stay steady and do what's right, even when it's the harder path. What do you need?"
+              };
+              reply = fallback[m.name] || "Logged. Be specific so I can give you a sharp answer.";
+            }
+          }
+
+          sayLog(reply, "exenos");
+          speak(reply, m.rate, m.pitch);
         }
       });
 
