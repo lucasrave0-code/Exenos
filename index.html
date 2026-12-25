@@ -253,6 +253,16 @@
     <button id="send" type="submit" disabled>EXEC</button>
   </form>
     <script>
+
+      document.getElementById("clr-btn")?.addEventListener("click", function () {
+  if (logEl) logEl.innerHTML = "";
+  sayLog("// LOG CLEARED", "exenos");
+});
+
+document.getElementById("dark-btn")?.addEventListener("click", function () {
+  toggleDarkBank(this);
+});
+      
     (function () {
       const tel = document.getElementById("telemetry");
       function tick() {
