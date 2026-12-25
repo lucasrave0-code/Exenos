@@ -542,7 +542,83 @@ document.getElementById("dark-btn")?.addEventListener("click", function () {
     })();
   </script>
 
-  <button id="dark-btn" type="button" style="position:fixed;bottom:76px;right:12px;z-index:999;background:#111;color:#ff3b5c;border:1px solid #ff3b5c;padding:8px 12px;font-family:monospace;font-size:12px;letter-spacing:1px;">DARK: OFF</button>
+<button id="dark-btn" type="button" style="position:fixed;bottom:76px;right:12px;z-index:9999;background:#111;color:#ff3b5c;border:1px solid #ff3b5c;padding:8px 12px;font-family:monospace;font-size:12px;letter-spacing:1px;">DARK: OFF</button>
+<script>
+  (function () {
+    const STANDARD = [
+      { name: "SAM FLYNN", origin: "Tron: Legacy // Light Blue", color: "#4be3ff", desc: "Informatics, staying off social media, network safety, private media.", rate: 0.86, pitch: 0.72 },
+      { name: "RON SWANSON", origin: "Parks and Recreation // Orange", color: "#ff8c24", desc: "Manhood, plumbing & basics, stoicism, countering norms & popularity.", rate: 0.80, pitch: 0.64 },
+      { name: "DAMON SALVATORE", origin: "The Vampire Diaries // Purple", color: "#b266ff", desc: "Nice-guy truths, waiting for the right partner, avoiding friend-zone & traps.", rate: 0.88, pitch: 0.70 },
+      { name: "DEXTER MORGAN", origin: "Dexter // Crimson Red", color: "#dc143c", desc: "Social masking, urge restraint, detachment + optional Dark Passenger.", rate: 0.78, pitch: 0.66 },
+      { name: "TYLER DURDEN", origin: "Fight Club // Light Pink", color: "#ff9ce6", desc: "Charisma, directness, stripping comfort and hesitation.", rate: 0.85, pitch: 0.68 },
+      { name: "DON FRYE", origin: "Ex-UFC / MMA Veteran // Dark Purple", color: "#7a39c9", desc: "Fighting mechanics, stance, conditioning, combat resilience.", rate: 0.80, pitch: 0.62 },
+      { name: "ZORRO", origin: "Fictional Novel Character // Dark Red", color: "#9e1424", desc: "Romance, charm, intrigue, poise, action and pleasure.", rate: 0.87, pitch: 0.74 },
+      { name: "STEVE ROGERS", origin: "Marvel: Captain America // Dark Blue", color: "#2b6cb0", desc: "Gentlemanly conduct, mental fortitude, soldier's discipline and honor.", rate: 0.84, pitch: 0.70 },
+      { name: "JAMES BOND", origin: "007 // Midnight Steel", color: "#7c98b3", desc: "Composure, tailoring, situational reading, dry wit, operating calmly under pressure.", rate: 0.84, pitch: 0.68 },
+      { name: "ALEXIOS", origin: "Assassin's Creed Odyssey // Spartan Bronze", color: "#c98a3b", desc: "Spartan grit, freedom, durability, curiosity, adaptability on land and sea.", rate: 0.86, pitch: 0.64 }
+    ];
+
+    const DARK = [
+      { name: "BAY HARBOR BUTCHER", origin: "Dexter // Dark Crimson", color: "#9b0014", desc: "Cold pattern recognition, strict ritual, zero sloppy mistakes.", rate: 0.76, pitch: 0.60 },
+      { name: "VIGILANTE", origin: "Adrian Chase // Vigilante Yellow", color: "#d4d925", desc: "Deadpan focus, blunt logic, zero hesitation, chaotic loyalty.", rate: 0.90, pitch: 0.72 },
+      { name: "THE TERROR MASK", origin: "Splatterhouse // Bone & Rust", color: "#b83227", desc: "Raw survival drive, primal grit, relentless forward pressure.", rate: 0.74, pitch: 0.56 },
+      { name: "BULLSEYE", origin: "Daredevil: Born Again // Graphite", color: "#4f5d75", desc: "Pinpoint precision, spatial geometry, obsessive focus, calm threat.", rate: 0.80, pitch: 0.62 },
+      { name: "DEADPOOL", origin: "Marvel // Crimson & Black", color: "#e11d48", desc: "Fourth-wall wit, self-aware chaos, relentless deflection and humor.", rate: 0.94, pitch: 0.76 }
+    ];
+
+    const btn = document.getElementById("dark-btn");
+    if (!btn) return;
+
+    let darkOn = false;
+    let dIdx = 0;
+    let dDeg = 0;
+
+    function paint(m, i, deg) {
+      document.documentElement.style.setProperty("--accent", m.color);
+      document.documentElement.style.setProperty("--glow", m.color + "66");
+      const wheel = document.getElementById("wheel");
+      if (wheel) wheel.style.transform = "rotate(" + deg + "deg)";
+      const num = document.getElementById("wheel-num");
+      if (num) num.textContent = String(i + 1).padStart(2, "0");
+      const name = document.getElementById("mode-name");
+      if (name) name.textContent = m.name;
+      const origin = document.getElementById("mode-origin");
+      if (origin) origin.textContent = m.origin;
+      const desc = document.getElementById("mode-desc");
+      if (desc) desc.textContent = m.desc;
+    }
+
+    function stepDark(dir) {
+      const list = darkOn ? DARK : STANDARD;
+      dIdx = (dIdx + dir + list.length) % list.length;
+      dDeg += dir * (360 / list.length);
+      paint(list[dIdx], dIdx, dDeg);
+    }
+
+    btn.addEventListener("click", function () {
+      darkOn = !darkOn;
+      dIdx = 0;
+      dDeg = 0;
+      btn.textContent = darkOn ? "DARK: ON" : "DARK: OFF";
+      btn.style.background = darkOn ? "#ff3b5c" : "#111";
+      btn.style.color = darkOn ? "#000" : "#ff3b5c";
+      const list = darkOn ? DARK : STANDARD;
+      paint(list[0], 0, 0);
+    });
+
+    // When DARK is ON, intercept wheel & arrows so they cycle the 5 Dark modes
+    ["prev-btn", "next-btn", "wheel"].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("click", function (e) {
+        if (!darkOn) return;
+        e.stopImmediatePropagation();
+        stepDark(id === "prev-btn" ? -1 : 1);
+      }, true);
+    });
+  })();
+</script>
+
 
 </body>
 </html>
