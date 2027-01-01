@@ -924,6 +924,27 @@
       const SAFE_SNAPSHOT_KEY = "exenos_last_good_v1";
       const QUARANTINE_KEY = "exenos_quarantine_v1";
 
+                    if (low === "/repair") {
+          runSelfRepair("manual");
+          return;
+        }
+
+        if (low === "/reset-state") {
+          localStorage.removeItem(PROG_STORAGE);
+          localStorage.removeItem(SAFE_SNAPSHOT_KEY);
+          darkOn = false;
+          darkPassenger = false;
+          idx = 0;
+          deg = 0;
+          if (darkBtn) {
+            darkBtn.textContent = "DARK: OFF";
+            darkBtn.classList.remove("active");
+          }
+          renderMode(false);
+          sayLog("// STATE RESET: Runtime memory cleared, base grid intact.", "exenos");
+          return;
+        }
+
       function antiBrokeBootGuard() {
         // 1. Quarantine corrupted progress JSON instead of crashing boot
         try {
