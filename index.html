@@ -921,3 +921,109 @@
           if (arg.toLowerCase() === "clear") {
             localStorage.removeItem(KEY_STORAGE);
   
+      const SAFE_SNAPSHOT_KEY = "exenos_last_good_v1";
+      const QUARANTINE_KEY = "exenos_quarantine_v1";
+
+      function antiBrokeBootGuard() {
+        // 1. Quarantine corrupted progress JSON instead of crashing boot
+        try {
+          const raw = localStorage.getItem(PROG_STORAGE);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== "object" || typeof parsed.modes !== "object") {
+              throw new Error("Invalid progress schema");
+            }
+          }
+        } catch (err) {
+          try {
+            localStorage.setItem(QUARANTINE_KEY, String(localStorage.getItem(PROG_STORAGE) || ""));
+            localStorage.removeItem(PROG_STORAGE);
+          } catch (_) {}
+          sayLog("// SELF-HEAL: Quarantined corrupted progress state.", "exenos");
+        }
+
+        // 2. Save & restore last-known-good wheel bank/index
+        try {
+          const snapRaw = localStorage.getItem(SAFE_SNAPSHOT_KEY);
+          if (snapRaw) {
+            const snap = JSON.parse(snapRaw);
+            if (typeof snap.darkOn === "boolean") darkOn = snap.darkOn;
+            if (typeof snap.idx === "number" && Number.isFinite(snap.idx)) idx = Math.max(0, Math.floor(snap.idx));
+            if (typeof snap.deg === "number" && Number.isFinite(snap.deg)) deg = snap.deg;
+            if (darkBtn) {
+              darkBtn.textContent = darkOn ? "DARK: ON" : "DARK: OFF";
+              darkBtn.classList.toggle("active", darkOn);
+            }
+          }
+        } catch (_) {}
+      }
+
+      function saveSafeSnapshot() {
+        try {
+          const list = getList();
+          const safeIdx = ((idx % list.length) + list.length) % list.length;
+          localStorage.setItem(SAFE_SNAPSHOT_KEY, JSON.stringify({ darkOn, idx: safeIdx, deg }));
+        } catch (_) {}
+      }
+
+      function runSelfRepair(reason) {
+        let healed = 0;
+        const list = getList();
+        if (!Array.isArray(list) || list.length === 0) {
+          darkOn = false;
+          healed += 1;
+        }
+        const active = getList();
+        if (typeof idx !== "number" || !Number.isFinite(idx) || idx < 0 || idx >= active.length) {
+          idx = 0;
+          deg = 0;
+          healed += 1;
+        }
+        if (inputEl && inputEl.disabled) {
+          inputEl.disabled = false;
+          healed += 1;
+        }
+        const sendBtn = document.getElementById("send");
+        if (sendBtn && sendBtn.disabled) {
+          sendBtn.disabled = false;
+          healed += 1;
+        }
+        if (armoryOn && !armoryTimer) {
+          let step = 0;
+          playArmoryStep(step++);
+          armoryTimer = setInterval(function () { playArmoryStep(step++); }, 620);
+          healed += 1;
+        }
+        renderMode(false);
+        saveSafeSnapshot();
+        if (statusEl) statusEl.textContent = "GUARD OK";
+        sayLog("// CHIP REPAIR (" + (reason || "check") + "): " + healed + " patch(es) applied.", "exenos");
+      }
+
+      window.addEventListener("error", function (e) {
+        if (statusEl) statusEl.textContent = "HEALING";
+        runSelfRepair("err:" + (e.message || "runtime"));
+      });
+
+      window.addEventListener("unhandledrejection", function (e) {
+        if (statusEl) statusEl.textContent = "HEALING";
+        const msg = e && e.reason && e.reason.message ? e.reason.message : "promise";
+        runSelfRepair("rej:" + msg);
+      });
+
+      // Keep snapshot synced when wheel or bank changes
+      const _origRenderMode = renderMode;
+      renderMode = function (announce) {
+        _origRenderMode(announce);
+        saveSafeSnapshot();
+      };
+
+      // Light watchdog every 10s
+      setInterval(function () {
+        const list = getList();
+        if (!list[idx] || (modeNameEl && !modeNameEl.textContent.trim())) {
+          runSelfRepair("watchdog");
+        }
+      }, 10000);
+
+      antiBrokeBootGuard();
