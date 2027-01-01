@@ -543,4 +543,381 @@
           ]
         },
         "BULLSEYE": {
-          canon: "Daredevil: Born Again — obsessive mark
+          canon: "Daredevil: Born Again — obsessive mark and tactician.",
+          meaning: "Fixation and geometry turned into composure.",
+          lowProfile: "Stillness, controlled breathing, exact angles.",
+          wardrobe: "Sharp dark slate/graphite tailoring.",
+          training: "Hand-eye drills, grip, core stability, precision.",
+          fueling: "Lean, controlled meals for sharp focus.",
+          social: "Unnerving calm; measures leverage.",
+          code: ["Angles decide everything.", "Never rush the release."],
+          quotes: ["I don't miss."],
+          qa: [
+            { k: ["aim", "accuracy", "execution"], a: "Remove extra motion. Align the angle, exhale, then act." }
+          ]
+        },
+        "DEADPOOL": {
+          canon: "Marvel — meta-aware merc using humor to survive chaos.",
+          meaning: "Self-aware irony as armor against pain and pompous rules.",
+          lowProfile: "Hides in plain sight by being unpredictable.",
+          wardrobe: "Crimson/black tactical gear, irreverent extras.",
+          training: "Plyometrics, martial footwork, mobility, endurance.",
+          fueling: "Protein-forward, flexible, sanity-preserving.",
+          social: "Fourth-wall jokes, ego-puncturing honesty.",
+          code: ["Never take the villain's monologue seriously.", "Keep moving."],
+          quotes: ["Maximum effort."],
+          qa: [
+            { k: ["humor", "stress", "stuck"], a: "Roast the problem for two seconds so it stops looking invincible, then fix it." }
+          ]
+        }
+      };
+
+      const STANDARD_MODES = [
+        { name: "SAM FLYNN", origin: "Tron: Legacy // Light Blue", color: "#4be3ff", desc: "Informatics, staying off social media, network safety, private media.", rate: 0.86, pitch: 0.72, fallback: "Keep your footprint small. Define the exact problem and we'll cut through the noise." },
+        { name: "RON SWANSON", origin: "Parks and Recreation // Orange", color: "#ff8c24", desc: "Manhood, plumbing & basics, stoicism, countering norms & popularity.", rate: 0.80, pitch: 0.64, fallback: "State your issue plainly. Fix what's broken, ignore the trend, move on." },
+        { name: "DAMON SALVATORE", origin: "The Vampire Diaries // Purple", color: "#b266ff", desc: "Nice-guy truths, waiting for the right partner, avoiding friend-zone & traps.", rate: 0.88, pitch: 0.70, fallback: "Stop playing it safe. Say what you actually want and stop waiting around." },
+        { name: "DEXTER MORGAN", origin: "Dexter // Crimson Red", color: "#dc143c", desc: "Social masking, urge restraint, detachment + optional Dark Passenger.", rate: 0.78, pitch: 0.66, fallback: "Stay composed. Separate the emotion from the facts and handle it cleanly.", darkFallback: "Dark Passenger active. Observe the pattern, control the impulse, stay precise." },
+        { name: "TYLER DURDEN", origin: "Fight Club // Light Pink", color: "#ff9ce6", desc: "Charisma, directness, stripping comfort and hesitation.", rate: 0.85, pitch: 0.68, fallback: "Drop the hesitation. You already know what you're avoiding—say it straight." },
+        { name: "DON FRYE", origin: "Ex-UFC / MMA Veteran // Dark Purple", color: "#7a39c9", desc: "Fighting mechanics, stance, conditioning, combat resilience.", rate: 0.80, pitch: 0.62, fallback: "Chin down, hands up, keep moving forward. What's the real obstacle?" },
+        { name: "ZORRO", origin: "Fictional Novel Character // Dark Red", color: "#9e1424", desc: "Romance, charm, intrigue, poise, action and pleasure.", rate: 0.87, pitch: 0.74, fallback: "Grace under pressure. Read the room, pick your moment, then strike cleanly." },
+        { name: "STEVE ROGERS", origin: "Marvel: Captain America // Dark Blue", color: "#2b6cb0", desc: "Gentlemanly conduct, mental fortitude, soldier's discipline and honor.", rate: 0.84, pitch: 0.70, fallback: "Stay steady and do what's right, even when it's the harder path. What do you need?" },
+        { name: "JAMES BOND", origin: "007 // Midnight Steel", color: "#7c98b3", desc: "Composure, tailoring, situational reading, dry wit, calm under pressure.", rate: 0.84, pitch: 0.68, fallback: "Lower your voice, scan the exits, and let the other person speak first." },
+        { name: "ALEXIOS", origin: "Assassin's Creed Odyssey // Spartan Bronze", color: "#c98a3b", desc: "Spartan grit, freedom, durability, curiosity, adaptability on land and sea.", rate: 0.86, pitch: 0.64, fallback: "Adapt to the terrain, trust your endurance, and never kneel to bad rules." }
+      ];
+
+      const DARK_MODES = [
+        { name: "BAY HARBOR BUTCHER", origin: "Dexter // Dark Crimson", color: "#9b0014", desc: "Cold pattern recognition, strict ritual, zero sloppy mistakes.", rate: 0.76, pitch: 0.60, fallback: "Check the pattern twice. Remove the noise, keep the routine spotless, and never rush the timing." },
+        { name: "VIGILANTE", origin: "Adrian Chase // Vigilante Yellow", color: "#d4d925", desc: "Deadpan focus, blunt logic, zero hesitation, chaotic loyalty.", rate: 0.90, pitch: 0.72, fallback: "That's pretty straightforward. You either fix it right now or you don't—pick one and move." },
+        { name: "THE TERROR MASK", origin: "Splatterhouse // Bone & Rust", color: "#b83227", desc: "Raw survival drive, primal grit, relentless forward pressure.", rate: 0.74, pitch: 0.56, fallback: "Stop hesitating. Take the hit, lock in, and keep driving forward until it breaks." },
+        { name: "BULLSEYE", origin: "Daredevil: Born Again // Graphite", color: "#4f5d75", desc: "Pinpoint precision, spatial geometry, obsessive focus, calm threat.", rate: 0.80, pitch: 0.62, fallback: "Hold still. Measure the distance, control your breathing, and don't miss the shot." },
+        { name: "DEADPOOL", origin: "Marvel // Crimson & Black", color: "#e11d48", desc: "Fourth-wall wit, self-aware chaos, relentless deflection and humor.", rate: 0.94, pitch: 0.76, fallback: "Look, we both know you're overthinking this. Laugh at the mess, pick the smartest move, and go." }
+      ];
+
+      const KEY_STORAGE = "exenos_gemini_key_v1";
+      const VAULT_STORAGE = "exenos_vault_v1";
+
+      const telEl = document.getElementById("telemetry");
+      const bankLabelEl = document.getElementById("bank-label");
+      const statusEl = document.getElementById("status");
+      const logEl = document.getElementById("log");
+      const wheelEl = document.getElementById("wheel");
+      const wheelNumEl = document.getElementById("wheel-num");
+      const modeNameEl = document.getElementById("mode-name");
+      const modeOriginEl = document.getElementById("mode-origin");
+      const modeDescEl = document.getElementById("mode-desc");
+      const passengerBtn = document.getElementById("passenger-btn");
+      const darkBtn = document.getElementById("dark-btn");
+      const formEl = document.getElementById("form");
+      const inputEl = document.getElementById("input");
+
+      let darkOn = false;
+      let darkPassenger = false;
+      let idx = 0;
+      let deg = 0;
+      let armoryOn = false;
+      let armoryTimer = null;
+      let audioCtx = null;
+      let stream = null;
+
+      function getList() {
+        return darkOn ? DARK_MODES : STANDARD_MODES;
+      }
+
+      function getMemoryPack(name) {
+        const external = window.EXENOS_MEMORY && window.EXENOS_MEMORY[name];
+        const embedded = EMBEDDED_MEMORY[name];
+        return Object.assign({}, embedded || {}, external || {});
+      }
+
+      function queryOfflineMemory(modeName, query) {
+        const pack = getMemoryPack(modeName);
+        if (!pack || !pack.name && !pack.canon) return null;
+        const q = query.toLowerCase();
+
+        if (Array.isArray(pack.qa)) {
+          for (const item of pack.qa) {
+            if (Array.isArray(item.k) && item.k.some(function (word) { return q.includes(word); })) {
+              return item.a;
+            }
+          }
+        }
+        if (q.includes("style") || q.includes("wear") || q.includes("outfit") || q.includes("cloth")) return "STYLE: " + pack.wardrobe;
+        if (q.includes("workout") || q.includes("train") || q.includes("shape") || q.includes("routine")) return "TRAINING: " + pack.training;
+        if (q.includes("eat") || q.includes("diet") || q.includes("food") || q.includes("fuel") || q.includes("meal")) return "FUELING: " + pack.fueling;
+        if (q.includes("low profile") || q.includes("stealth") || q.includes("hide")) return "LOW PROFILE: " + pack.lowProfile;
+        if (q.includes("dating") || q.includes("love") || q.includes("women") || q.includes("romance")) return "SOCIAL: " + pack.social;
+        if (q.includes("quote") || q.includes("code") || q.includes("rule")) return "CODE: " + (pack.code || []).join(" ") + (pack.quotes ? " | QUOTE: " + pack.quotes.join(" / ") : "");
+        if (q.includes("why") || q.includes("purpose") || q.includes("meaning")) return "MEANING: " + pack.meaning;
+        return null;
+      }
+
+      function getMoonPhase(date) {
+        const synodic = 29.53058867;
+        const knownNew = Date.UTC(2000, 0, 6, 18, 14, 0);
+        const days = (date.getTime() - knownNew) / 86400000;
+        const phase = ((days % synodic) + synodic) % synodic;
+        if (phase < 1.8) return "NEW MOON";
+        if (phase < 5.5) return "WAX CRESC";
+        if (phase < 9.2) return "1ST QTR";
+        if (phase < 12.9) return "WAX GIB";
+        if (phase < 16.6) return "FULL MOON";
+        if (phase < 20.3) return "WAN GIB";
+        if (phase < 24.0) return "LAST QTR";
+        return "WAN CRESC";
+      }
+
+      function tick() {
+        if (!telEl) return;
+        const now = new Date();
+        const day = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+        const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        telEl.textContent = day + " // " + time + " // " + getMoonPhase(now);
+      }
+
+      function sayLog(text, who) {
+        if (!logEl) return;
+        const row = document.createElement("div");
+        row.className = "line " + (who || "exenos");
+        const glyph = document.createElement("span");
+        glyph.className = "glyph";
+        const msg = document.createElement("div");
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = who === "user" ? "<user>" : "<exenos>";
+        const body = document.createElement("span");
+        body.textContent = text;
+        msg.appendChild(tag);
+        msg.appendChild(body);
+        row.appendChild(glyph);
+        row.appendChild(msg);
+        logEl.appendChild(row);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function speak(text, rate, pitch) {
+        if (!("speechSynthesis" in window) || !text) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = rate || 0.84;
+        u.pitch = pitch || 0.68;
+        window.speechSynthesis.speak(u);
+      }
+
+      function playArmoryStep(step) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+        const notes = darkOn
+          ? [49, 49, 55, 58.27, 49, 65.41, 58.27, 51.91]
+          : [55, 55, 65.41, 73.42, 55, 82.41, 73.42, 61.74];
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(notes[step % notes.length], t);
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(darkOn ? 240 : 290, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.04, t + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.55);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.58);
+      }
+
+      function renderMode(announce) {
+        const list = getList();
+        idx = ((idx % list.length) + list.length) % list.length;
+        const m = list[idx];
+        document.documentElement.style.setProperty("--accent", m.color);
+        document.documentElement.style.setProperty("--glow", m.color + "66");
+        if (wheelEl) wheelEl.style.transform = "rotate(" + deg + "deg)";
+        if (wheelNumEl) wheelNumEl.textContent = String(idx + 1).padStart(2, "0");
+        if (modeNameEl) modeNameEl.textContent = m.name;
+        if (modeOriginEl) modeOriginEl.textContent = m.origin;
+        if (modeDescEl) modeDescEl.textContent = m.desc;
+        if (bankLabelEl) bankLabelEl.textContent = darkOn ? "DARK MODE [" + list.length + "]" : "STANDARD [" + list.length + "]";
+        if (passengerBtn) passengerBtn.style.display = !darkOn && m.name === "DEXTER MORGAN" ? "inline-block" : "none";
+        if (announce) {
+          sayLog("// MODE: " + m.name + (darkOn ? " [DARK]" : ""), "exenos");
+          speak(m.name + " mode active.", m.rate, m.pitch);
+        }
+      }
+
+      function rotate(dir) {
+        const list = getList();
+        idx = (idx + dir + list.length) % list.length;
+        deg += dir * (360 / list.length);
+        renderMode(true);
+      }
+
+      async function askCloudAI(prompt, mode) {
+        const apiKey = (localStorage.getItem(KEY_STORAGE) || "").trim();
+        if (!apiKey) return null;
+        const passengerNote =
+          mode.name === "DEXTER MORGAN" && darkPassenger
+            ? " Dark Passenger inner toggle is ON: sharper, colder analytical edge, non-violent."
+            : "";
+        const systemInstruction =
+          "You are Exenos running the " + mode.name + " mindset (" + mode.origin + "). " +
+          mode.desc + passengerNote + " Reply concisely in 1-3 sentences.";
+        const url =
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" +
+          encodeURIComponent(apiKey);
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ role: "user", parts: [{ text: prompt }] }]
+          })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        return parts.map(function (p) { return p.text || ""; }).join("").trim() || null;
+      }
+
+      document.getElementById("prev-btn")?.addEventListener("click", function () { rotate(-1); });
+      document.getElementById("next-btn")?.addEventListener("click", function () { rotate(1); });
+      wheelEl?.addEventListener("click", function () { rotate(1); });
+
+      darkBtn?.addEventListener("click", function () {
+        darkOn = !darkOn;
+        idx = 0;
+        deg = 0;
+        this.textContent = darkOn ? "DARK: ON" : "DARK: OFF";
+        this.classList.toggle("active", darkOn);
+        renderMode(true);
+      });
+
+      passengerBtn?.addEventListener("click", function () {
+        darkPassenger = !darkPassenger;
+        this.textContent = "DARK PASSENGER: " + (darkPassenger ? "ON" : "OFF");
+        this.classList.toggle("active", darkPassenger);
+        sayLog("// DARK PASSENGER " + (darkPassenger ? "ENGAGED" : "STANDBY"), "exenos");
+      });
+
+      document.getElementById("dossier-btn")?.addEventListener("click", function () {
+        const m = getList()[idx];
+        const p = getMemoryPack(m.name);
+        sayLog("// DOSSIER [" + m.name + "] STYLE: " + p.wardrobe + " | TRAINING: " + p.training + " | CODE: " + (p.code || []).join(" "), "exenos");
+      });
+
+      document.getElementById("canon-btn")?.addEventListener("click", function () {
+        const m = getList()[idx];
+        const p = getMemoryPack(m.name);
+        sayLog("// CANON [" + m.name + "] " + p.canon + " | MEANING: " + p.meaning, "exenos");
+      });
+
+      document.getElementById("armory-btn")?.addEventListener("click", function () {
+        armoryOn = !armoryOn;
+        this.textContent = armoryOn ? "ARMORY: ON" : "ARMORY: OFF";
+        this.classList.toggle("active", armoryOn);
+        clearInterval(armoryTimer);
+        armoryTimer = null;
+        if (armoryOn) {
+          let step = 0;
+          playArmoryStep(step++);
+          armoryTimer = setInterval(function () { playArmoryStep(step++); }, 620);
+        }
+      });
+
+      document.getElementById("vox-btn")?.addEventListener("click", function () {
+        const m = getList()[idx];
+        const msg = darkOn ? "Dark grid active. " + m.name + " online." : "Welcome user. Grid is fully operational.";
+        sayLog(msg, "exenos");
+        speak(msg, m.rate, m.pitch);
+      });
+
+      document.getElementById("mute-btn")?.addEventListener("click", function () {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      });
+
+      document.getElementById("sync-btn")?.addEventListener("click", function () {
+        tick();
+        sayLog("// TELEMETRY SYNCED", "exenos");
+      });
+
+      document.getElementById("lite-btn")?.addEventListener("click", function () {
+        const on = document.body.classList.toggle("lite");
+        this.classList.toggle("active", on);
+      });
+
+      document.getElementById("clr-btn")?.addEventListener("click", function () {
+        if (logEl) logEl.innerHTML = "";
+        sayLog("// LOG CLEARED", "exenos");
+      });
+
+      document.getElementById("scan-btn")?.addEventListener("click", async function () {
+        const sec = document.getElementById("sensors");
+        const cam = document.getElementById("cam");
+        const txt = document.getElementById("sense-text");
+        if (stream) {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          stream = null;
+          if (sec) sec.style.display = "none";
+          this.textContent = "SCAN";
+          this.classList.remove("active");
+          return;
+        }
+        if (sec) sec.style.display = "block";
+        this.textContent = "STOP";
+        this.classList.add("active");
+        if (txt) txt.textContent = "SCANNING...";
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+          if (cam) cam.srcObject = stream;
+        } catch (err) {
+          if (txt) txt.textContent = "CAM BLOCKED";
+        }
+      });
+
+      formEl?.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const val = (inputEl?.value || "").trim();
+        if (!val) return;
+        inputEl.value = "";
+        sayLog(val, "user");
+
+        const low = val.toLowerCase();
+        const m = getList()[idx];
+        const p = getMemoryPack(m.name);
+
+        if (low.startsWith("/remember ")) {
+          const note = val.slice(10).trim();
+          localStorage.setItem(VAULT_STORAGE, note);
+          sayLog("// STORED: " + note, "exenos");
+          return;
+        }
+
+        if (low === "/vault") {
+          const saved = localStorage.getItem(VAULT_STORAGE);
+          sayLog(saved ? "// VAULT: " + saved : "// VAULT EMPTY", "exenos");
+          return;
+        }
+
+        if (low === "/dossier") {
+          sayLog("// DOSSIER [" + m.name + "] STYLE: " + p.wardrobe + " | TRAINING: " + p.training, "exenos");
+          return;
+        }
+
+        if (low === "/canon") {
+          sayLog("// CANON [" + m.name + "] " + p.canon + " | MEANING: " + p.meaning, "exenos");
+          return;
+        }
+
+        if (low === "/code") {
+          sayLog("// CODE [" + m.name + "] " + (p.code || []).join(" ") + " | QUOTES: " + (p.quotes || []).join(" / "), "exenos");
+          return;
+        }
+
+        if (low.startsWith("/key ")) {
+          const arg = val.slice(5).trim();
+          if (arg.toLowerCase() === "clear") {
+            localStorage.removeItem(KEY_STORAGE);
+  
