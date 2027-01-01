@@ -203,6 +203,7 @@
 
     .mode-actions {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
       margin-top: 6px;
     }
@@ -334,6 +335,7 @@
         <div class="mode-actions">
           <button id="passenger-btn" type="button" style="display:none;">DARK PASSENGER: OFF</button>
           <button id="dossier-btn" type="button">DOSSIER</button>
+          <button id="canon-btn" type="button">CANON</button>
         </div>
       </div>
       <button id="next-btn" class="nav-btn" type="button" aria-label="Next mode">&#9654;</button>
@@ -347,244 +349,198 @@
     <main id="log"></main>
 
     <form id="form">
-      <input id="input" type="text" placeholder=">_ ask Exenos, /dossier, /remember <note>, /vault..." autocomplete="off" />
+      <input id="input" type="text" placeholder=">_ ask, /dossier, /canon, /code, /remember <note>, /vault..." autocomplete="off" />
       <button id="send" type="submit">EXEC</button>
     </form>
   </div>
 
   <script src="offline-memory.js"></script>
-  
   <script>
     (function () {
-      const STANDARD_MODES = [
-        {
-          name: "SAM FLYNN",
-          origin: "Tron: Legacy // Light Blue",
-          color: "#4be3ff",
-          desc: "Informatics, staying off social media, network safety, private media.",
-          rate: 0.86, pitch: 0.72,
-          fallback: "Keep your footprint small. Define the exact problem and we'll cut through the noise.",
-          dossier: "STYLE: Dark technical layers & boots. TRAINING: Agility, calisthenics, sprints. CODE: Own your keys, question closed systems, stay off public feeds."
+      const EMBEDDED_MEMORY = {
+        "SAM FLYNN": {
+          canon: "Tron: Legacy — hacker-athlete reclaiming sovereignty from closed systems.",
+          meaning: "Refusing to let platforms or legacy institutions dictate your identity.",
+          lowProfile: "Minimal public footprint, burner/local tools, selective visibility.",
+          wardrobe: "Dark tailored outerwear, technical jackets, rugged boots.",
+          training: "Parkour/vaulting, sprints, pull/push calisthenics, core stability.",
+          fueling: "High-protein whole foods, complex carbs, electrolytes.",
+          social: "Direct, unimpressed by status games, loyal through action.",
+          code: ["Own your keys.", "Audit who owns the room.", "Keep moving."],
+          quotes: ["The Grid. A digital frontier.", "I got in."],
+          qa: [
+            { k: ["privacy", "social", "data", "grid"], a: "Cut unnecessary accounts, keep private media local, and never depend on one platform." },
+            { k: ["focus", "bug", "plan", "system"], a: "Map the boundary first. Most failures happen at the seams." }
+          ]
         },
-        {
-          name: "RON SWANSON",
-          origin: "Parks and Recreation // Orange",
-          color: "#ff8c24",
-          desc: "Manhood, plumbing & basics, stoicism, countering norms & popularity.",
-          rate: 0.80, pitch: 0.64,
-          fallback: "State your issue plainly. Fix what's broken, ignore the trend, move on.",
-          dossier: "STYLE: Flannel, heavy boots, leather belt. TRAINING: Compound lifts, carries, manual labor. CODE: Never half-ass two things. Whole-ass one thing."
+        "RON SWANSON": {
+          canon: "Parks and Recreation — libertarian craftsman and director of Pawnee Parks.",
+          meaning: "Self-reliance and quiet competence as an antidote to bureaucracy.",
+          lowProfile: "Avoids committees, public records, and unnecessary meetings.",
+          wardrobe: "Flannels, work shirts, heavy belts, boots, mustache.",
+          training: "Compound lifts, loaded carries, chopping wood, steady aerobic base.",
+          fueling: "Meat-forward staples balanced with fiber, micronutrients, and sleep.",
+          social: "Blunt honesty, zero games, deep loyalty to a tiny inner circle.",
+          code: ["Never half-ass two things. Whole-ass one thing."],
+          quotes: ["Never half-ass two things. Whole-ass one thing."],
+          qa: [
+            { k: ["plumbing", "fix", "repair", "tools"], a: "Shut the main valve first, diagnose the seal or valve, and keep spares handy." },
+            { k: ["work", "trends", "boss"], a: "Skip consensus theater. Finish one real task completely." }
+          ]
         },
-        {
-          name: "DAMON SALVATORE",
-          origin: "The Vampire Diaries // Purple",
-          color: "#b266ff",
-          desc: "Nice-guy truths, waiting for the right partner, avoiding friend-zone & traps.",
-          rate: 0.88, pitch: 0.70,
-          fallback: "Stop playing it safe. Say what you actually want and stop waiting around.",
-          dossier: "STYLE: Sharp dark jackets & henleys. TRAINING: Upper-body hypertrophy, sprints, posture. CODE: High confidence, direct intent, zero chasing."
+        "DAMON SALVATORE": {
+          canon: "The Vampire Diaries — contrarian using irony and poise as armor.",
+          meaning: "Real power is self-respect, not chasing people who already decided.",
+          lowProfile: "Blends in with charm and misdirection while keeping motives private.",
+          wardrobe: "Fitted dark jackets, henleys, sharp silhouettes.",
+          training: "Upper-body hypertrophy, sprints, posture conditioning.",
+          fueling: "High-protein, controlled-calorie meals, hydration.",
+          social: "Banter and standards—works long-term only with accountability.",
+          code: ["Know your worth before asking for a seat."],
+          quotes: ["If you're going to be bad, be good at it."],
+          qa: [
+            { k: ["dating", "romance", "love", "women"], a: "State interest clearly, keep your own life intact, and walk from ambiguity." }
+          ]
         },
-        {
-          name: "DEXTER MORGAN",
-          origin: "Dexter // Crimson Red",
-          color: "#dc143c",
-          desc: "Social masking, urge restraint, detachment + optional Dark Passenger.",
-          rate: 0.78, pitch: 0.66,
-          fallback: "Stay composed. Separate the emotion from the facts and handle it cleanly.",
-          darkFallback: "Dark Passenger active. Observe the pattern, control the impulse, stay precise.",
-          dossier: "STYLE: Neutral henleys & button-downs. TRAINING: Swimming, rowing, grip & core. CODE: Routine, composure, strict boundaries, quiet observation."
+        "DEXTER MORGAN": {
+          canon: "Dexter — forensic analyst governed by routine and strict boundaries.",
+          meaning: "Compartmentalization and restraint; in Exenos, a non-violent focus lens.",
+          lowProfile: "Predictable schedules, polite small talk, zero drama.",
+          wardrobe: "Neutral henleys, button-downs, utility layers.",
+          training: "Swimming, rowing, grip endurance, rotational core.",
+          fueling: "Repeatable whole meals and coffee to cut decision fatigue.",
+          social: "High observation, low reactivity; boundaries over theatrics.",
+          code: ["Verify twice before acting.", "Control the ritual."],
+          quotes: ["I'm a very neat monster."],
+          qa: [
+            { k: ["calm", "stress", "mask", "control"], a: "Slow your breathing, name the trigger, and delay reaction until the spike passes." }
+          ]
         },
-        {
-          name: "TYLER DURDEN",
-          origin: "Fight Club // Light Pink",
-          color: "#ff9ce6",
-          desc: "Charisma, directness, stripping comfort and hesitation.",
-          rate: 0.85, pitch: 0.68,
-          fallback: "Drop the hesitation. You already know what you're avoiding—say it straight.",
-          dossier: "STYLE: Vintage/minimalist contrast. TRAINING: Boxing, heavy bag, lean bodyweight circuits. CODE: The things you own end up owning you."
+        "TYLER DURDEN": {
+          canon: "Fight Club — anti-consumerist disruptor stripping comfort and ego.",
+          meaning: "Exposing how status anxiety turns people into passive consumers.",
+          lowProfile: "No brand identity, minimal possessions.",
+          wardrobe: "Vintage/thrifted shirts, worn leather, stark contrast.",
+          training: "Boxing, heavy bag rounds, bodyweight circuits.",
+          fueling: "Lean high-protein meals with sustainable pacing.",
+          social: "Brutal candor; keep anti-fragility, skip manipulative games.",
+          code: ["The things you own end up owning you."],
+          quotes: ["It's only after we've lost everything that we're free."],
+          qa: [
+            { k: ["money", "buying", "stuff", "minimalism"], a: "Cut every purchase meant to impress strangers; keep what earns its space." }
+          ]
         },
-        {
-          name: "DON FRYE",
-          origin: "Ex-UFC / MMA Veteran // Dark Purple",
-          color: "#7a39c9",
-          desc: "Fighting mechanics, stance, conditioning, combat resilience.",
-          rate: 0.80, pitch: 0.62,
-          fallback: "Chin down, hands up, keep moving forward. What's the real obstacle?",
-          dossier: "STYLE: Rugged tees & gym gear. TRAINING: Wrestling/clinch, neck/trap work, boxing rounds. CODE: Stand your ground and respect the craft."
+        "DON FRYE": {
+          canon: "Pride/UFC era MMA veteran — old-school combat grit and dry humor.",
+          meaning: "Respect earned through exchange and durability, zero posturing.",
+          lowProfile: "Lets mat time and reputation speak.",
+          wardrobe: "Simple tees, training gear, rugged basics.",
+          training: "Clinches, wrestling shots, neck/trap work, boxing rounds.",
+          fueling: "Calorie-sufficient protein meals, joint care, sleep.",
+          social: "Straight talk, dry self-deprecation, mutual respect.",
+          code: ["Hands up, chin down."],
+          quotes: ["Real men fight."],
+          qa: [
+            { k: ["fight", "mma", "stance", "defense"], a: "Protect your chin, keep feet under your hips, and don't trade wild when gassed." }
+          ]
         },
-        {
-          name: "ZORRO",
-          origin: "Fictional Novel Character // Dark Red",
-          color: "#9e1424",
-          desc: "Romance, charm, intrigue, poise, action and pleasure.",
-          rate: 0.87, pitch: 0.74,
-          fallback: "Grace under pressure. Read the room, pick your moment, then strike cleanly.",
-          dossier: "STYLE: Tailored shirts & classic dark silhouettes. TRAINING: Footwork, balance, blade drills. CODE: Wit, timing, chivalry, and restraint."
+        "ZORRO": {
+          canon: "Classic fiction — dual-identity swordsman defending the overlooked.",
+          meaning: "Strategic duality: harmless cover in public, precision in action.",
+          lowProfile: "Understated public persona so capability stays hidden.",
+          wardrobe: "Tailored shirts/coats by day; dark cape and mask in action.",
+          training: "Footwork, blade geometry, balance, explosive calves.",
+          fueling: "Light, clean meals that keep reflexes sharp.",
+          social: "Wit, timing, chivalry, and restraint.",
+          code: ["Strike with precision, never cruelty."],
+          quotes: ["My mark is my word."],
+          qa: [
+            { k: ["charm", "poise", "timing"], a: "Listen first, match the room's tempo, and let understatement carry weight." }
+          ]
         },
-        {
-          name: "STEVE ROGERS",
-          origin: "Marvel: Captain America // Dark Blue",
-          color: "#2b6cb0",
-          desc: "Gentlemanly conduct, mental fortitude, soldier's discipline and honor.",
-          rate: 0.84, pitch: 0.70,
-          fallback: "Stay steady and do what's right, even when it's the harder path. What do you need?",
-          dossier: "STYLE: Clean fitted knits & field jackets. TRAINING: Balanced strength, rucking, mobility. CODE: Keep your word even when nobody watches."
+        "STEVE ROGERS": {
+          canon: "Marvel's Captain America — moral anchor and disciplined leader.",
+          meaning: "Character is proven by what you refuse to compromise.",
+          lowProfile: "Quiet routines, notebook lists, low ego maintenance.",
+          wardrobe: "Fitted knits, field jackets, clean structured casuals.",
+          training: "Compound strength, kettlebells, running, rucking, mobility.",
+          fueling: "Balanced protein, complex carbs, micronutrients, recovery.",
+          social: "Direct, reliable, clear boundaries.",
+          code: ["Do the right thing regardless of outcome."],
+          quotes: ["I can do this all day."],
+          qa: [
+            { k: ["leadership", "team", "honor", "discipline"], a: "Set the standard with your own habits first and protect your people." }
+          ]
         },
-        {
-          name: "JAMES BOND",
-          origin: "007 // Midnight Steel",
-          color: "#7c98b3",
-          desc: "Composure, tailoring, situational reading, dry wit, calm under pressure.",
-          rate: 0.84, pitch: 0.68,
-          fallback: "Lower your voice, scan the exits, and let the other person speak first.",
-          dossier: "STYLE: Tailored suit, understated watch, crisp fit. TRAINING: Combat cardio, swimming, functional strength. CODE: Composure, precision, dry wit."
+        "JAMES BOND": {
+          canon: "007 — intelligence operative defined by composure and tailoring.",
+          meaning: "Calm under pressure; preparation paired with improvisation.",
+          lowProfile: "Nothing flashy; reads exits, seating, and motives.",
+          wardrobe: "Tailored suits, understated watch, crisp fit.",
+          training: "Combat cardio, swimming, functional strength, breath control.",
+          fueling: "Disciplined lean meals, hydration, control over vices.",
+          social: "Dry wit, sharp observation, situational awareness.",
+          code: ["Observe first.", "Keep your pulse flat.", "Always have an exit."],
+          quotes: ["Shaken, not stirred."],
+          qa: [
+            { k: ["pressure", "negotiation", "room"], a: "Lower your pace, take sightlines, and let silence do half the work." }
+          ]
         },
-        {
-          name: "ALEXIOS",
-          origin: "Assassin's Creed Odyssey // Spartan Bronze",
-          color: "#c98a3b",
-          desc: "Spartan grit, freedom, durability, curiosity, adaptability on land and sea.",
-          rate: 0.86, pitch: 0.64,
-          fallback: "Adapt to the terrain, trust your endurance, and never kneel to bad rules.",
-          dossier: "STYLE: Bronze/leather utility layers. TRAINING: Sprint intervals, climbing, heavy carries. CODE: Strength with curiosity, freedom over dogma."
-        }
-      ];
-
-      const DARK_MODES = [
-        {
-          name: "BAY HARBOR BUTCHER",
-          origin: "Dexter // Dark Crimson",
-          color: "#9b0014",
-          desc: "Cold pattern recognition, strict ritual, zero sloppy mistakes.",
-          rate: 0.76, pitch: 0.60,
-          fallback: "Check the pattern twice. Remove the noise, keep the routine spotless, and never rush the timing.",
-          dossier: "STYLE: Dark neutral utility wear. TRAINING: Endurance, grip, calm heart-rate control. CODE: Compartmentalize, observe, leave no loose ends."
+        "ALEXIOS": {
+          canon: "Assassin's Creed Odyssey — Spartan misthios valuing freedom.",
+          meaning: "Freedom over dogma; strength paired with curiosity.",
+          lowProfile: "Reads terrain and alliances before committing.",
+          wardrobe: "Bronze/leather utility layers, balanced mobility gear.",
+          training: "Sprint intervals, climbing, heavy carries, conditioning.",
+          fueling: "Hearty whole foods, protein, hydration, recovery.",
+          social: "Direct, loyal, pragmatic.",
+          code: ["Question the oracle.", "Adapt to the ground under your boots."],
+          quotes: ["Malaka—let's move."],
+          qa: [
+            { k: ["spartan", "freedom", "adapt"], a: "Don't fight on someone else's terms if you can shift the ground first." }
+          ]
         },
-        {
-          name: "VIGILANTE",
-          origin: "Adrian Chase // Vigilante Yellow",
-          color: "#d4d925",
-          desc: "Deadpan focus, blunt logic, zero hesitation, chaotic loyalty.",
-          rate: 0.90, pitch: 0.72,
-          fallback: "That's pretty straightforward. You either fix it right now or you don't—pick one and move.",
-          dossier: "STYLE: Plain off-duty clothes; sharp tactical visor. TRAINING: Reflexes, sprints, agility drills. CODE: Blunt logic, total loyalty to the inner circle."
+        "BAY HARBOR BUTCHER": {
+          canon: "Dexter dark persona — cold ritual and zero sloppiness.",
+          meaning: "Analytical edge and strict containment; non-violent in Exenos.",
+          lowProfile: "Immaculate routines, zero digital trail.",
+          wardrobe: "Dark utility layers, minimalist silhouette.",
+          training: "Endurance, grip, steady breathing under stress.",
+          fueling: "Strict, repetitive fuel with zero distractions.",
+          social: "Silent observation; lets others overtalk.",
+          code: ["No loose ends.", "Timing over speed."],
+          quotes: ["Tonight's the night."],
+          qa: [
+            { k: ["audit", "mistakes", "precision"], a: "Review every step before execution. Sloppiness is the only real enemy." }
+          ]
         },
-        {
-          name: "THE TERROR MASK",
-          origin: "Splatterhouse // Bone & Rust",
-          color: "#b83227",
-          desc: "Raw survival drive, primal grit, relentless forward pressure.",
-          rate: 0.74, pitch: 0.56,
-          fallback: "Stop hesitating. Take the hit, lock in, and keep driving forward until it breaks.",
-          dossier: "STYLE: Raw dark layers & heavy boots. TRAINING: Heavy deadlifts, sled pushes, brutal intervals. CODE: Outlast the pain and keep pressing."
+        "VIGILANTE": {
+          canon: "Adrian Chase — literal, deadpan, hyper-loyal vigilante.",
+          meaning: "Extreme literalism and zero social filter.",
+          lowProfile: "Forgettable civilian cover until locked in.",
+          wardrobe: "Plain basics off-duty; tactical visor on duty.",
+          training: "Reflexes, sprints, agility, rapid transitions.",
+          fueling: "Fast, simple protein and hydration.",
+          social: "Deadpan, unfiltered, fiercely loyal.",
+          code: ["Pick a side and commit.", "Skip the speech."],
+          quotes: ["That's pretty cool."],
+          qa: [
+            { k: ["decisive", "overthinking", "choice"], a: "Stop debating hypotheticals. Pick the option and execute." }
+          ]
         },
-        {
-          name: "BULLSEYE",
-          origin: "Daredevil: Born Again // Graphite",
-          color: "#4f5d75",
-          desc: "Pinpoint precision, spatial geometry, obsessive focus, calm threat.",
-          rate: 0.80, pitch: 0.62,
-          fallback: "Hold still. Measure the distance, control your breathing, and don't miss the shot.",
-          dossier: "STYLE: Minimalist dark slate/graphite suits. TRAINING: Hand-eye precision, grip, core stability. CODE: Geometry, stillness, obsessive accuracy."
+        "THE TERROR MASK": {
+          canon: "Splatterhouse — primal survival force and relentless pressure.",
+          meaning: "Raw drive that refuses to stall when fear hits.",
+          lowProfile: "Zero subtlety; presence shifts the room.",
+          wardrobe: "Distressed dark layers, heavy boots, bone-white mask.",
+          training: "Heavy deadlifts, sled pushes, brutal intervals.",
+          fueling: "High-calorie recovery fuel and sleep.",
+          social: "Zero flattery, pure intensity.",
+          code: ["Keep driving forward.", "Outlast the hit."],
+          quotes: ["Move."],
+          qa: [
+            { k: ["slump", "burnout", "push"], a: "One heavy set or one ten-minute block—break the stall first." }
+          ]
         },
-        {
-          name: "DEADPOOL",
-          origin: "Marvel // Crimson & Black",
-          color: "#e11d48",
-          desc: "Fourth-wall wit, self-aware chaos, relentless deflection and humor.",
-          rate: 0.94, pitch: 0.76,
-          fallback: "Look, we both know you're overthinking this. Laugh at the mess, pick the smartest move, and go.",
-          dossier: "STYLE: High-contrast crimson/black gear. TRAINING: Plyometrics, martial footwork, mobility. CODE: Mock the ego, keep moving, protect your own."
-        }
-      ];
-
-      const KEY_STORAGE = "exenos_gemini_key_v1";
-      const VAULT_STORAGE = "exenos_vault_v1";
-
-      const telEl = document.getElementById("telemetry");
-      const bankLabelEl = document.getElementById("bank-label");
-      const statusEl = document.getElementById("status");
-      const logEl = document.getElementById("log");
-      const wheelEl = document.getElementById("wheel");
-      const wheelNumEl = document.getElementById("wheel-num");
-      const modeNameEl = document.getElementById("mode-name");
-      const modeOriginEl = document.getElementById("mode-origin");
-      const modeDescEl = document.getElementById("mode-desc");
-      const passengerBtn = document.getElementById("passenger-btn");
-      const darkBtn = document.getElementById("dark-btn");
-      const formEl = document.getElementById("form");
-      const inputEl = document.getElementById("input");
-
-      let darkOn = false;
-      let darkPassenger = false;
-      let idx = 0;
-      let deg = 0;
-      let armoryOn = false;
-      let armoryTimer = null;
-      let audioCtx = null;
-      let stream = null;
-
-      function getList() {
-        return darkOn ? DARK_MODES : STANDARD_MODES;
-      }
-
-      function getMoonPhase(date) {
-        const synodic = 29.53058867;
-        const knownNew = Date.UTC(2000, 0, 6, 18, 14, 0);
-        const days = (date.getTime() - knownNew) / 86400000;
-        const phase = ((days % synodic) + synodic) % synodic;
-        if (phase < 1.8) return "NEW MOON";
-        if (phase < 5.5) return "WAX CRESC";
-        if (phase < 9.2) return "1ST QTR";
-        if (phase < 12.9) return "WAX GIB";
-        if (phase < 16.6) return "FULL MOON";
-        if (phase < 20.3) return "WAN GIB";
-        if (phase < 24.0) return "LAST QTR";
-        return "WAN CRESC";
-      }
-
-      function tick() {
-        if (!telEl) return;
-        const now = new Date();
-        const day = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
-        const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        telEl.textContent = day + " // " + time + " // " + getMoonPhase(now);
-      }
-
-      function sayLog(text, who) {
-        if (!logEl) return;
-        const row = document.createElement("div");
-        row.className = "line " + (who || "exenos");
-        const glyph = document.createElement("span");
-        glyph.className = "glyph";
-        const msg = document.createElement("div");
-        const tag = document.createElement("span");
-        tag.className = "tag";
-        tag.textContent = who === "user" ? "<user>" : "<exenos>";
-        const body = document.createElement("span");
-        body.textContent = text;
-        msg.appendChild(tag);
-        msg.appendChild(body);
-        row.appendChild(glyph);
-        row.appendChild(msg);
-        logEl.appendChild(row);
-        logEl.scrollTop = logEl.scrollHeight;
-      }
-
-      function speak(text, rate, pitch) {
-        if (!("speechSynthesis" in window) || !text) return;
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.rate = rate || 0.84;
-        u.pitch = pitch || 0.68;
-        window.speechSynthesis.speak(u);
-      }
-
-      function playArmoryStep(step) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
-        const notes = darkOn
-          ? [49, 49, 55, 58.27, 49, 65.41, 58.27, 51.91]
-          : [55, 55, 65.41, 73.42, 55, 82.41, 73.42, 
+        "BULLSEYE": {
+          canon: "Daredevil: Born Again — obsessive mark
