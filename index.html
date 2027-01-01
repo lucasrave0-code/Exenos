@@ -2,64 +2,62 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050b12" />
   <title>EXENOS // GRID</title>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#020912" />
+  <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #020912;
-      --panel: #05111e;
+      --bg: #03070d;
+      --panel: rgba(6, 16, 28, 0.88);
       --accent: #4be3ff;
-      --glow: rgba(75, 227, 255, 0.42);
-      --dim: rgba(75, 227, 255, 0.24);
-      --ink: #c9f5ff;
-      --user: #e8fbff;
-      --mono: "Courier New", "Fira Code", Consolas, monospace;
+      --glow: #4be3ff66;
+      --text: #dff6ff;
+      --muted: #7aa3b8;
+      --border: rgba(75, 227, 255, 0.35);
     }
 
     * { box-sizing: border-box; }
-
-    body {
+    html, body {
       margin: 0;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
+      padding: 0;
+      height: 100%;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(circle at 50% 0%, #091d30 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 0%, #071b2e 0%, var(--bg) 68%);
-      color: var(--ink);
-      font-family: var(--mono);
     }
 
-    body::after {
-      content: "";
-      pointer-events: none;
-      position: fixed;
-      inset: 0;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(75, 227, 255, 0.035) 0px,
-        rgba(75, 227, 255, 0.035) 1px,
-        transparent 1px,
-        transparent 3px
-      );
-      z-index: 30;
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 10px 10px 8px;
+      gap: 8px;
     }
 
     header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 12px;
+      border: 1px solid var(--border);
       background: var(--panel);
-      border-bottom: 1px solid var(--dim);
-      box-shadow: 0 0 18px rgba(0, 0, 0, 0.6);
+      padding: 8px 10px;
+      box-shadow: 0 0 18px var(--glow);
     }
 
     .brand {
-      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
       font-weight: 700;
       letter-spacing: 2px;
       color: var(--accent);
@@ -67,250 +65,506 @@
     }
 
     #telemetry {
-      font-size: 10px;
-      color: var(--ink);
-      opacity: 0.9;
-      letter-spacing: 0.5px;
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.6px;
     }
 
     .controls {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       gap: 5px;
+      margin-top: 8px;
+      align-items: center;
     }
 
-    .btn {
-      background: transparent;
-      border: 1px solid var(--dim);
-      color: var(--ink);
-      font-family: var(--mono);
+    button {
+      background: rgba(3, 10, 18, 0.9);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      font-family: inherit;
       font-size: 10px;
-      padding: 4px 7px;
+      letter-spacing: 0.8px;
       cursor: pointer;
+      text-transform: uppercase;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
     }
 
-    .btn.active {
+    button:hover, button:active {
+      box-shadow: 0 0 10px var(--glow);
+    }
+
+    button.active {
+      background: var(--accent);
+      color: #02060b;
       border-color: var(--accent);
-      color: var(--accent);
-      box-shadow: 0 0 8px var(--glow);
+      font-weight: 700;
+      box-shadow: 0 0 12px var(--glow);
+    }
+
+    #dark-btn.active {
+      background: #ff3b5c;
+      border-color: #ff3b5c;
+      color: #050505;
+      box-shadow: 0 0 14px rgba(255, 59, 92, 0.65);
     }
 
     #status {
+      margin-left: auto;
       font-size: 10px;
       color: var(--accent);
-      max-width: 150px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      letter-spacing: 1px;
     }
 
-    .wheel-dock {
-      display: flex;
+    .wheel-bar {
+      display: grid;
+      grid-template-columns: 36px 78px 1fr 36px;
       align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
-      background: rgba(3, 12, 22, 0.92);
-      border-bottom: 1px solid var(--dim);
+      gap: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 10px 8px;
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.55);
     }
 
-    .step {
-      background: transparent;
-      border: 1px solid var(--dim);
-      color: var(--accent);
-      font-family: var(--mono);
-      font-size: 13px;
-      padding: 8px 11px;
-      cursor: pointer;
+    .nav-btn {
+      height: 44px;
+      font-size: 15px;
+      padding: 0;
     }
 
-    .ipod-wheel {
-      width: 66px;
-      height: 66px;
-      border-radius: 50%;
-      border: 2px solid var(--accent);
-      box-shadow: 0 0 14px var(--glow), inset 0 0 14px rgba(0, 0, 0, 0.65);
+    .wheel-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
-      flex-shrink: 0;
-      cursor: pointer;
-      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
     }
 
-    .ipod-wheel::before {
+    #wheel {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 16px var(--glow), inset 0 0 12px var(--glow);
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.2s;
+    }
+
+    #wheel::before {
       content: "";
       position: absolute;
-      top: 5px;
-      width: 6px;
-      height: 6px;
+      top: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--accent);
       box-shadow: 0 0 8px var(--accent);
     }
 
-    .wheel-core { font-size: 10px; font-weight: 700; color: var(--accent); }
-    .mode-meta { flex: 1; min-width: 0; }
-    #mode-name { font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: 1px; }
-    #mode-origin { font-size: 11px; opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #mode-desc { font-size: 10px; opacity: 0.72; margin-top: 2px; }
+    #wheel-num {
+      position: absolute;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      pointer-events: none;
+    }
+
+    .mode-info {
+      min-width: 0;
+    }
+
+    #mode-name {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: var(--accent);
+      text-shadow: 0 0 8px var(--glow);
+    }
+
+    #mode-origin {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    #mode-desc {
+      font-size: 11px;
+      color: var(--text);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .mode-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
 
     #sensors {
       display: none;
-      padding: 8px 12px;
-      background: #020810;
-      border-bottom: 1px solid var(--dim);
-      text-align: center;
+      border: 1px solid var(--border);
+      background: #000;
+      padding: 6px;
     }
 
-    #cam { width: 100%; max-height: 165px; object-fit: cover; border: 1px solid var(--accent); }
-    #sense-text { margin-top: 5px; font-size: 10px; color: var(--accent); }
+    #cam {
+      width: 100%;
+      max-height: 160px;
+      object-fit: cover;
+      display: block;
+    }
+
+    #sense-text {
+      font-size: 10px;
+      color: var(--accent);
+      margin-top: 4px;
+    }
 
     #log {
       flex: 1;
       overflow-y: auto;
-      padding: 14px 12px;
+      border: 1px solid var(--border);
+      background: rgba(2, 8, 15, 0.85);
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
+      scroll-behavior: smooth;
     }
 
-    .line { display: flex; gap: 10px; font-size: 14px; line-height: 1.48; }
-    .glyph { width: 10px; height: 10px; margin-top: 5px; flex-shrink: 0; background: var(--accent); box-shadow: 0 0 7px var(--glow); }
-    .line.user .glyph { height: 4px; margin-top: 9px; background: var(--user); box-shadow: none; }
-    .msg { flex: 1; word-break: break-word; }
-    .line.user .msg { color: var(--user); }
-    .tag { color: var(--accent); font-weight: 700; margin-right: 5px; }
+    .line {
+      display: flex;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .glyph {
+      width: 8px;
+      height: 8px;
+      margin-top: 5px;
+      flex-shrink: 0;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--glow);
+    }
+
+    .line.user .glyph {
+      background: #d8f3ff;
+      height: 3px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      font-size: 10px;
+      color: var(--muted);
+      margin-right: 6px;
+      letter-spacing: 0.6px;
+    }
 
     form {
       display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 12px;
+      gap: 6px;
+      border: 1px solid var(--border);
       background: var(--panel);
-      border-top: 1px solid var(--dim);
-    }
-<button id="dark-btn" type="button" style="position:fixed;bottom:76px;right:12px;z-index:999;background:#111;color:#ff3b5c;border:1px solid #ff3b5c;padding:8px 12px;font-family:monospace;font-size:12px;letter-spacing:1px;">DARK: OFF</button>
-    
-    .prompt { color: var(--accent); font-weight: 700; }
-    #input { flex: 1; background: transparent; border: none; color: var(--ink); font-family: var(--mono); font-size: 14px; outline: none; }
-    #send {
-      background: transparent;
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 7px 12px;
-      cursor: pointer;
+      padding: 6px;
     }
 
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    #input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    #send {
+      padding: 8px 14px;
+      font-size: 11px;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    body.lite * {
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <div class="brand">&lt;EXENOS // GRID&gt;</div>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span>&lt;EXENOS // GRID&gt;</span>
+        <span id="bank-label">STANDARD [10]</span>
+      </div>
       <div id="telemetry">SYNCING CLOCK...</div>
-    </div>
-    <div class="controls">
-      <button id="armory-btn" class="btn" type="button">ARMORY: OFF</button>
-      <button id="vox-btn" class="btn" type="button">VOX</button>
-      <button id="mute-btn" class="btn" type="button">MUTE</button>
-      <button id="passenger-btn" class="btn" type="button" style="display:none;">DARK PASSENGER: OFF</button>
-      <button id="scan-btn" class="btn" type="button">SCAN</button>
-      <button id="sync-btn" class="btn" type="button">SYNC</button>
-      <button id="lite-btn" class="btn" type="button">LITE</button>
-      <button id="clr-btn" class="btn" type="button">CLR</button>
-      <span id="status">READY</span>
-    </div>
-  </header>
+      <div class="controls">
+        <button id="armory-btn" type="button">ARMORY: OFF</button>
+        <button id="vox-btn" type="button">VOX</button>
+        <button id="mute-btn" type="button">MUTE</button>
+        <button id="scan-btn" type="button">SCAN</button>
+        <button id="sync-btn" type="button">SYNC</button>
+        <button id="lite-btn" type="button">LITE</button>
+        <button id="clr-btn" type="button">CLR</button>
+        <button id="dark-btn" type="button">DARK: OFF</button>
+        <span id="status">BOOT</span>
+      </div>
+    </header>
 
-  <section class="wheel-dock">
-    <button id="prev-btn" class="step" type="button">◄</button>
-    <div id="wheel" class="ipod-wheel" title="Rotate mindset wheel">
-      <span id="wheel-num" class="wheel-core">01</span>
-    </div>
-    <div class="mode-meta">
-      <div id="mode-name">SAM FLYNN</div>
-      <div id="mode-origin">Tron: Legacy // Light Blue</div>
-      <div id="mode-desc">Informatics, staying off social media, network safety, private media.</div>
-    </div>
-    <button id="next-btn" class="step" type="button">►</button>
-  </section>
+    <section class="wheel-bar">
+      <button id="prev-btn" class="nav-btn" type="button" aria-label="Previous mode">&#9664;</button>
+      <div class="wheel-wrap">
+        <div id="wheel" title="Tap to switch mode"></div>
+        <span id="wheel-num">01</span>
+      </div>
+      <div class="mode-info">
+        <div id="mode-name">SAM FLYNN</div>
+        <div id="mode-origin">Tron: Legacy // Light Blue</div>
+        <div id="mode-desc">Informatics, staying off social media, network safety, private media.</div>
+        <div class="mode-actions">
+          <button id="passenger-btn" type="button" style="display:none;">DARK PASSENGER: OFF</button>
+          <button id="dossier-btn" type="button">DOSSIER</button>
+        </div>
+      </div>
+      <button id="next-btn" class="nav-btn" type="button" aria-label="Next mode">&#9654;</button>
+    </section>
 
-  <section id="sensors">
-    <video id="cam" autoplay playsinline muted></video>
-    <div id="sense-text"></div>
-  </section>
+    <section id="sensors">
+      <video id="cam" autoplay playsinline muted></video>
+      <div id="sense-text">STANDBY</div>
+    </section>
 
-  <main id="log"></main>
+    <main id="log"></main>
 
-  <form id="form">
-    <span class="prompt">&gt;_</span>
-    <input id="input" placeholder="ask Exenos or /remember &lt;note&gt;..." autocomplete="off" />
-    <button id="send" type="submit" disabled>EXEC</button>
-  </form>
-    <script>
+    <form id="form">
+      <input id="input" type="text" placeholder=">_ ask Exenos, /dossier, /remember <note>, /vault..." autocomplete="off" />
+      <button id="send" type="submit">EXEC</button>
+    </form>
+  </div>
 
-      document.getElementById("clr-btn")?.addEventListener("click", function () {
-  if (logEl) logEl.innerHTML = "";
-  sayLog("// LOG CLEARED", "exenos");
-});
-
-document.getElementById("dark-btn")?.addEventListener("click", function () {
-  toggleDarkBank(this);
-});
-      
+  <script>
     (function () {
-      const tel = document.getElementById("telemetry");
+      const STANDARD_MODES = [
+        {
+          name: "SAM FLYNN",
+          origin: "Tron: Legacy // Light Blue",
+          color: "#4be3ff",
+          desc: "Informatics, staying off social media, network safety, private media.",
+          rate: 0.86, pitch: 0.72,
+          fallback: "Keep your footprint small. Define the exact problem and we'll cut through the noise.",
+          dossier: "STYLE: Dark technical layers & boots. TRAINING: Agility, calisthenics, sprints. CODE: Own your keys, question closed systems, stay off public feeds."
+        },
+        {
+          name: "RON SWANSON",
+          origin: "Parks and Recreation // Orange",
+          color: "#ff8c24",
+          desc: "Manhood, plumbing & basics, stoicism, countering norms & popularity.",
+          rate: 0.80, pitch: 0.64,
+          fallback: "State your issue plainly. Fix what's broken, ignore the trend, move on.",
+          dossier: "STYLE: Flannel, heavy boots, leather belt. TRAINING: Compound lifts, carries, manual labor. CODE: Never half-ass two things. Whole-ass one thing."
+        },
+        {
+          name: "DAMON SALVATORE",
+          origin: "The Vampire Diaries // Purple",
+          color: "#b266ff",
+          desc: "Nice-guy truths, waiting for the right partner, avoiding friend-zone & traps.",
+          rate: 0.88, pitch: 0.70,
+          fallback: "Stop playing it safe. Say what you actually want and stop waiting around.",
+          dossier: "STYLE: Sharp dark jackets & henleys. TRAINING: Upper-body hypertrophy, sprints, posture. CODE: High confidence, direct intent, zero chasing."
+        },
+        {
+          name: "DEXTER MORGAN",
+          origin: "Dexter // Crimson Red",
+          color: "#dc143c",
+          desc: "Social masking, urge restraint, detachment + optional Dark Passenger.",
+          rate: 0.78, pitch: 0.66,
+          fallback: "Stay composed. Separate the emotion from the facts and handle it cleanly.",
+          darkFallback: "Dark Passenger active. Observe the pattern, control the impulse, stay precise.",
+          dossier: "STYLE: Neutral henleys & button-downs. TRAINING: Swimming, rowing, grip & core. CODE: Routine, composure, strict boundaries, quiet observation."
+        },
+        {
+          name: "TYLER DURDEN",
+          origin: "Fight Club // Light Pink",
+          color: "#ff9ce6",
+          desc: "Charisma, directness, stripping comfort and hesitation.",
+          rate: 0.85, pitch: 0.68,
+          fallback: "Drop the hesitation. You already know what you're avoiding—say it straight.",
+          dossier: "STYLE: Vintage/minimalist contrast. TRAINING: Boxing, heavy bag, lean bodyweight circuits. CODE: The things you own end up owning you."
+        },
+        {
+          name: "DON FRYE",
+          origin: "Ex-UFC / MMA Veteran // Dark Purple",
+          color: "#7a39c9",
+          desc: "Fighting mechanics, stance, conditioning, combat resilience.",
+          rate: 0.80, pitch: 0.62,
+          fallback: "Chin down, hands up, keep moving forward. What's the real obstacle?",
+          dossier: "STYLE: Rugged tees & gym gear. TRAINING: Wrestling/clinch, neck/trap work, boxing rounds. CODE: Stand your ground and respect the craft."
+        },
+        {
+          name: "ZORRO",
+          origin: "Fictional Novel Character // Dark Red",
+          color: "#9e1424",
+          desc: "Romance, charm, intrigue, poise, action and pleasure.",
+          rate: 0.87, pitch: 0.74,
+          fallback: "Grace under pressure. Read the room, pick your moment, then strike cleanly.",
+          dossier: "STYLE: Tailored shirts & classic dark silhouettes. TRAINING: Footwork, balance, blade drills. CODE: Wit, timing, chivalry, and restraint."
+        },
+        {
+          name: "STEVE ROGERS",
+          origin: "Marvel: Captain America // Dark Blue",
+          color: "#2b6cb0",
+          desc: "Gentlemanly conduct, mental fortitude, soldier's discipline and honor.",
+          rate: 0.84, pitch: 0.70,
+          fallback: "Stay steady and do what's right, even when it's the harder path. What do you need?",
+          dossier: "STYLE: Clean fitted knits & field jackets. TRAINING: Balanced strength, rucking, mobility. CODE: Keep your word even when nobody watches."
+        },
+        {
+          name: "JAMES BOND",
+          origin: "007 // Midnight Steel",
+          color: "#7c98b3",
+          desc: "Composure, tailoring, situational reading, dry wit, calm under pressure.",
+          rate: 0.84, pitch: 0.68,
+          fallback: "Lower your voice, scan the exits, and let the other person speak first.",
+          dossier: "STYLE: Tailored suit, understated watch, crisp fit. TRAINING: Combat cardio, swimming, functional strength. CODE: Composure, precision, dry wit."
+        },
+        {
+          name: "ALEXIOS",
+          origin: "Assassin's Creed Odyssey // Spartan Bronze",
+          color: "#c98a3b",
+          desc: "Spartan grit, freedom, durability, curiosity, adaptability on land and sea.",
+          rate: 0.86, pitch: 0.64,
+          fallback: "Adapt to the terrain, trust your endurance, and never kneel to bad rules.",
+          dossier: "STYLE: Bronze/leather utility layers. TRAINING: Sprint intervals, climbing, heavy carries. CODE: Strength with curiosity, freedom over dogma."
+        }
+      ];
+
+      const DARK_MODES = [
+        {
+          name: "BAY HARBOR BUTCHER",
+          origin: "Dexter // Dark Crimson",
+          color: "#9b0014",
+          desc: "Cold pattern recognition, strict ritual, zero sloppy mistakes.",
+          rate: 0.76, pitch: 0.60,
+          fallback: "Check the pattern twice. Remove the noise, keep the routine spotless, and never rush the timing.",
+          dossier: "STYLE: Dark neutral utility wear. TRAINING: Endurance, grip, calm heart-rate control. CODE: Compartmentalize, observe, leave no loose ends."
+        },
+        {
+          name: "VIGILANTE",
+          origin: "Adrian Chase // Vigilante Yellow",
+          color: "#d4d925",
+          desc: "Deadpan focus, blunt logic, zero hesitation, chaotic loyalty.",
+          rate: 0.90, pitch: 0.72,
+          fallback: "That's pretty straightforward. You either fix it right now or you don't—pick one and move.",
+          dossier: "STYLE: Plain off-duty clothes; sharp tactical visor. TRAINING: Reflexes, sprints, agility drills. CODE: Blunt logic, total loyalty to the inner circle."
+        },
+        {
+          name: "THE TERROR MASK",
+          origin: "Splatterhouse // Bone & Rust",
+          color: "#b83227",
+          desc: "Raw survival drive, primal grit, relentless forward pressure.",
+          rate: 0.74, pitch: 0.56,
+          fallback: "Stop hesitating. Take the hit, lock in, and keep driving forward until it breaks.",
+          dossier: "STYLE: Raw dark layers & heavy boots. TRAINING: Heavy deadlifts, sled pushes, brutal intervals. CODE: Outlast the pain and keep pressing."
+        },
+        {
+          name: "BULLSEYE",
+          origin: "Daredevil: Born Again // Graphite",
+          color: "#4f5d75",
+          desc: "Pinpoint precision, spatial geometry, obsessive focus, calm threat.",
+          rate: 0.80, pitch: 0.62,
+          fallback: "Hold still. Measure the distance, control your breathing, and don't miss the shot.",
+          dossier: "STYLE: Minimalist dark slate/graphite suits. TRAINING: Hand-eye precision, grip, core stability. CODE: Geometry, stillness, obsessive accuracy."
+        },
+        {
+          name: "DEADPOOL",
+          origin: "Marvel // Crimson & Black",
+          color: "#e11d48",
+          desc: "Fourth-wall wit, self-aware chaos, relentless deflection and humor.",
+          rate: 0.94, pitch: 0.76,
+          fallback: "Look, we both know you're overthinking this. Laugh at the mess, pick the smartest move, and go.",
+          dossier: "STYLE: High-contrast crimson/black gear. TRAINING: Plyometrics, martial footwork, mobility. CODE: Mock the ego, keep moving, protect your own."
+        }
+      ];
+
+      const KEY_STORAGE = "exenos_gemini_key_v1";
+      const VAULT_STORAGE = "exenos_vault_v1";
+
+      const telEl = document.getElementById("telemetry");
+      const bankLabelEl = document.getElementById("bank-label");
+      const statusEl = document.getElementById("status");
+      const logEl = document.getElementById("log");
+      const wheelEl = document.getElementById("wheel");
+      const wheelNumEl = document.getElementById("wheel-num");
+      const modeNameEl = document.getElementById("mode-name");
+      const modeOriginEl = document.getElementById("mode-origin");
+      const modeDescEl = document.getElementById("mode-desc");
+      const passengerBtn = document.getElementById("passenger-btn");
+      const darkBtn = document.getElementById("dark-btn");
+      const formEl = document.getElementById("form");
+      const inputEl = document.getElementById("input");
+
+      let darkOn = false;
+      let darkPassenger = false;
+      let idx = 0;
+      let deg = 0;
+      let armoryOn = false;
+      let armoryTimer = null;
+      let audioCtx = null;
+      let stream = null;
+
+      function getList() {
+        return darkOn ? DARK_MODES : STANDARD_MODES;
+      }
+
+      function getMoonPhase(date) {
+        const synodic = 29.53058867;
+        const knownNew = Date.UTC(2000, 0, 6, 18, 14, 0);
+        const days = (date.getTime() - knownNew) / 86400000;
+        const phase = ((days % synodic) + synodic) % synodic;
+        if (phase < 1.8) return "NEW MOON";
+        if (phase < 5.5) return "WAX CRESC";
+        if (phase < 9.2) return "1ST QTR";
+        if (phase < 12.9) return "WAX GIB";
+        if (phase < 16.6) return "FULL MOON";
+        if (phase < 20.3) return "WAN GIB";
+        if (phase < 24.0) return "LAST QTR";
+        return "WAN CRESC";
+      }
+
       function tick() {
-        if (!tel) return;
+        if (!telEl) return;
         const now = new Date();
         const day = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
         const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        tel.textContent = day + " // " + time + " // LIVE";
+        telEl.textContent = day + " // " + time + " // " + getMoonPhase(now);
       }
-      tick();
-      setInterval(tick, 1000);
-    })();
-
-    (function () {
-      const MODES = [
-        { name: "SAM FLYNN", origin: "Tron: Legacy // Light Blue", color: "#4be3ff", desc: "Informatics, staying off social media, network safety, private media.", rate: 0.86, pitch: 0.72 },
-        { name: "RON SWANSON", origin: "Parks and Recreation // Orange", color: "#ff8c24", desc: "Manhood, plumbing & basics, stoicism, countering norms & popularity.", rate: 0.80, pitch: 0.64 },
-        { name: "DAMON SALVATORE", origin: "The Vampire Diaries // Purple", color: "#b266ff", desc: "Nice-guy truths, waiting for the right partner, avoiding friend-zone & traps.", rate: 0.88, pitch: 0.70 },
-        { name: "DEXTER MORGAN", origin: "Dexter // Crimson Red", color: "#dc143c", desc: "Social masking, urge restraint, detachment + optional Dark Passenger.", rate: 0.78, pitch: 0.66 },
-        { name: "TYLER DURDEN", origin: "Fight Club // Light Pink", color: "#ff9ce6", desc: "Charisma, directness, stripping comfort and hesitation.", rate: 0.85, pitch: 0.68 },
-        { name: "DON FRYE", origin: "Ex-UFC / MMA Veteran // Dark Purple", color: "#7a39c9", desc: "Fighting mechanics, stance, conditioning, combat resilience.", rate: 0.80, pitch: 0.62 },
-        { name: "ZORRO", origin: "Fictional Novel Character // Dark Red", color: "#9e1424", desc: "Romance, charm, intrigue, poise, action and pleasure.", rate: 0.87, pitch: 0.74 },
-        { name: "STEVE ROGERS", origin: "Marvel: Captain America // Dark Blue", color: "#2b6cb0", desc: "Gentlemanly conduct, mental fortitude, soldier's discipline and honor.", rate: 0.84, pitch: 0.70 }
-      ];
-      "BAY HARBOR BUTCHER": "Check the pattern twice. Remove the noise, keep the routine spotless, and never rush the timing.",
-"VIGILANTE": "That's pretty straightforward. You either fix it right now or you don't—pick one and move.",
-"THE TERROR MASK": "Stop hesitating. Take the hit, lock in, and keep driving forward until it breaks.",
-"BULLSEYE": "Hold still. Measure the distance, control your breathing, and don't miss the shot.",
-"DEADPOOL": "Look, we both know you're overthinking this. Laugh at the mess, pick the smartest move, and go."
-
-
-      const logEl = document.getElementById("log");
-      const statusEl = document.getElementById("status");
-      const passengerBtn = document.getElementById("passenger-btn");
-      const inputEl = document.getElementById("input");
-      const formEl = document.getElementById("form");
-      const sendEl = document.getElementById("send");
-
-      let idx = 0, deg = 0, darkPassenger = false, armoryOn = false, armoryTimer = null, audioCtx = null, stream = null;
 
       function sayLog(text, who) {
         if (!logEl) return;
         const row = document.createElement("div");
         row.className = "line " + (who || "exenos");
-        row.innerHTML = '<span class="glyph"></span><div class="msg"><span class="tag">' +
-          (who === "user" ? "<user>" : "<exenos>") + '</span><span></span></div>';
-        row.querySelector(".msg span:last-child").textContent = text;
+        const glyph = document.createElement("span");
+        glyph.className = "glyph";
+        const msg = document.createElement("div");
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = who === "user" ? "<user>" : "<exenos>";
+        const body = document.createElement("span");
+        body.textContent = text;
+        msg.appendChild(tag);
+        msg.appendChild(body);
+        row.appendChild(glyph);
+        row.appendChild(msg);
         logEl.appendChild(row);
         logEl.scrollTop = logEl.scrollHeight;
       }
@@ -329,299 +583,6 @@ document.getElementById("dark-btn")?.addEventListener("click", function () {
         if (!Ctx) return;
         if (!audioCtx) audioCtx = new Ctx();
         if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
-        const notes = [55, 55, 65.41, 73.42, 55, 82.41, 73.42, 61.74];
-        const t = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
-        const gain = audioCtx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(notes[step % notes.length], t);
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(290, t);
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.linearRampToValueAtTime(0.04, t + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.55);
-        osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(t); osc.stop(t + 0.58);
-      }
-
-      function renderMode(announce) {
-        const m = MODES[idx];
-        document.documentElement.style.setProperty("--accent", m.color);
-        document.documentElement.style.setProperty("--glow", m.color + "66");
-        const wheel = document.getElementById("wheel");
-        if (wheel) wheel.style.transform = "rotate(" + deg + "deg)";
-        const num = document.getElementById("wheel-num");
-        if (num) num.textContent = String(idx + 1).padStart(2, "0");
-        const name = document.getElementById("mode-name");
-        if (name) name.textContent = m.name;
-        const origin = document.getElementById("mode-origin");
-        if (origin) origin.textContent = m.origin;
-        const desc = document.getElementById("mode-desc");
-        if (desc) desc.textContent = m.desc;
-        if (passengerBtn) passengerBtn.style.display = m.name === "DEXTER MORGAN" ? "inline-block" : "none";
-        if (announce) {
-          sayLog("// MODE: " + m.name, "exenos");
-          speak(m.name + " mode active.", m.rate, m.pitch);
-        }
-      }
-
-      function rotate(dir) {
-        idx = (idx + dir + MODES.length) % MODES.length;
-        deg += dir * (360 / MODES.length);
-        renderMode(true);
-      }
-
-      document.getElementById("prev-btn")?.addEventListener("click", function () { rotate(-1); });
-      document.getElementById("next-btn")?.addEventListener("click", function () { rotate(1); });
-      document.getElementById("wheel")?.addEventListener("click", function () { rotate(1); });
-
-      document.getElementById("armory-btn")?.addEventListener("click", function () {
-        armoryOn = !armoryOn;
-        this.textContent = armoryOn ? "ARMORY: ON" : "ARMORY: OFF";
-        this.classList.toggle("active", armoryOn);
-        clearInterval(armoryTimer);
-        armoryTimer = null;
-        if (armoryOn) {
-          let step = 0;
-          playArmoryStep(step++);
-          armoryTimer = setInterval(function () { playArmoryStep(step++); }, 620);
-        }
-      });
-
-      document.getElementById("vox-btn")?.addEventListener("click", function () {
-        const msg = "Welcome user grid is fully operational";
-        sayLog(msg, "exenos");
-        speak(msg, 0.78, 0.58);
-      });
-
-      document.getElementById("mute-btn")?.addEventListener("click", function () {
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      });
-
-      passengerBtn?.addEventListener("click", function () {
-        darkPassenger = !darkPassenger;
-        this.textContent = "DARK PASSENGER: " + (darkPassenger ? "ON" : "OFF");
-        this.classList.toggle("active", darkPassenger);
-        sayLog("// DARK PASSENGER " + (darkPassenger ? "ENGAGED" : "STANDBY"), "exenos");
-      });
-
-      document.getElementById("clr-btn")?.addEventListener("click", function () {
-        if (logEl) logEl.innerHTML = "";
-        sayLog("// LOG CLEARED", "exenos");
-      });
-
-      document.getElementById("scan-btn")?.addEventListener("click", async function () {
-        const sec = document.getElementById("sensors");
-        const cam = document.getElementById("cam");
-        const txt = document.getElementById("sense-text");
-        if (stream) {
-          stream.getTracks().forEach(function (t) { t.stop(); });
-          stream = null;
-          if (sec) sec.style.display = "none";
-          this.textContent = "SCAN";
-          this.classList.remove("active");
-          return;
-        }
-        if (sec) sec.style.display = "block";
-        this.textContent = "STOP";
-        this.classList.add("active");
-        if (txt) txt.textContent = "SCANNING...";
-        try {
-          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-          if (cam) cam.srcObject = stream;
-        } catch (e) {
-          if (txt) txt.textContent = "CAM BLOCKED";
-        }
-      });
-
-            const KEY_STORAGE = "exenos_gemini_key_v1";
-
-      async function askCloudAI(prompt, mode) {
-        const apiKey = (localStorage.getItem(KEY_STORAGE) || "").trim();
-        if (!apiKey) return null;
-
-        const passengerNote =
-          mode.name === "DEXTER MORGAN" && darkPassenger
-            ? " Dark Passenger inner toggle is ON: sharper, colder analytical edge, still safe and non-violent."
-            : "";
-
-        const systemInstruction =
-          "You are Exenos running the " + mode.name + " mindset (" + mode.origin + "). " +
-          mode.desc + passengerNote + " Reply concisely in 1-3 sentences.";
-
-        const url =
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" +
-          encodeURIComponent(apiKey);
-
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemInstruction }] },
-            contents: [{ role: "user", parts: [{ text: prompt }] }]
-          })
-        });
-
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        const parts = data?.candidates?.[0]?.content?.parts || [];
-        const text = parts.map(function (p) { return p.text || ""; }).join("").trim();
-        return text || null;
-      }
-
-      if (sendEl) sendEl.disabled = false;
-      formEl?.addEventListener("submit", async function (e) {
-        e.preventDefault();
-        const val = (inputEl?.value || "").trim();
-        if (!val) return;
-        inputEl.value = "";
-        sayLog(val, "user");
-        if (val.toLowerCase().startsWith("/remember ")) {
-          const note = val.slice(10).trim();
-          localStorage.setItem("exenos_vault_v1", note);
-          sayLog("// STORED: " + note, "exenos");
-        } else if (val.toLowerCase().startsWith("/key ")) {
-          const arg = val.slice(5).trim();
-          if (arg.toLowerCase() === "clear") {
-            localStorage.removeItem(KEY_STORAGE);
-            sayLog("// CLOUD KEY CLEARED (OFFLINE BRAIN ACTIVE)", "exenos");
-          } else if (arg.toLowerCase() === "status") {
-            const hasKey = Boolean(localStorage.getItem(KEY_STORAGE));
-            sayLog("// CLOUD AI: " + (hasKey ? "ARMED (LOCAL STORAGE)" : "OFFLINE ONLY"), "exenos");
-          } else {
-            localStorage.setItem(KEY_STORAGE, arg);
-            sayLog("// CLOUD KEY SAVED LOCALLY. HYBRID MODE ACTIVE.", "exenos");
-          }
-        } else {
-          const m = MODES[idx];
-          const q = val.toLowerCase();
-          let reply = "";
-
-          if (q.includes("operational") || q.includes("online") || q.includes("status")) {
-            reply = m.name + " online. Grid telemetry, wheel, vault, and voice are all operational.";
-          } else if (q.includes("what can you do") || q.includes("help")) {
-            reply = "8 wheel mindsets, /remember <note>, /vault, /key <gemini_key>, ARMORY, VOX, MUTE, and SCAN.";
-          } else if (q.startsWith("/vault") || q.includes("my note") || q.includes("what did i remember")) {
-            const saved = localStorage.getItem("exenos_vault_v1");
-            reply = saved ? "Vault recall: " + saved : "Vault is empty. Save something with /remember <note>.";
-          } else if (q.includes("time") || q.includes("date")) {
-            reply = "Current grid time: " + new Date().toLocaleString() + ".";
-          } else {
-            try {
-              const cloudReply = await askCloudAI(val, m);
-              if (cloudReply) reply = cloudReply;
-            } catch (err) {
-              sayLog("// CLOUD FALLBACK (" + err.message + ") -> LOCAL BRAIN", "exenos");
-            }
-
-            if (!reply) {
-              const fallback = {
-                "SAM FLYNN": "Keep your footprint small. Define the exact problem and we'll cut through the noise.",
-                "RON SWANSON": "State your issue plainly. Fix what's broken, ignore the trend, move on.",
-                "DAMON SALVATORE": "Stop playing it safe. Say what you actually want and stop waiting around.",
-                "DEXTER MORGAN": darkPassenger
-                  ? "Dark Passenger active. Observe the pattern, control the impulse, stay precise."
-                  : "Stay composed. Separate the emotion from the facts and handle it cleanly.",
-                "TYLER DURDEN": "Drop the hesitation. You already know what you're avoiding—say it straight.",
-                "DON FRYE": "Chin down, hands up, keep moving forward. What's the real obstacle?",
-                "ZORRO": "Grace under pressure. Read the room, pick your moment, then strike cleanly.",
-                "STEVE ROGERS": "Stay steady and do what's right, even when it's the harder path. What do you need?"
-              };
-              reply = fallback[m.name] || "Logged. Be specific so I can give you a sharp answer.";
-            }
-          }
-
-          sayLog(reply, "exenos");
-          speak(reply, m.rate, m.pitch);
-        }
-      });
-
-      renderMode(false);
-      if (statusEl) statusEl.textContent = "UI LIVE";
-    })();
-  </script>
-
-<button id="dark-btn" type="button" style="position:fixed;bottom:76px;right:12px;z-index:9999;background:#111;color:#ff3b5c;border:1px solid #ff3b5c;padding:8px 12px;font-family:monospace;font-size:12px;letter-spacing:1px;">DARK: OFF</button>
-<script>
-  (function () {
-    const STANDARD = [
-      { name: "SAM FLYNN", origin: "Tron: Legacy // Light Blue", color: "#4be3ff", desc: "Informatics, staying off social media, network safety, private media.", rate: 0.86, pitch: 0.72 },
-      { name: "RON SWANSON", origin: "Parks and Recreation // Orange", color: "#ff8c24", desc: "Manhood, plumbing & basics, stoicism, countering norms & popularity.", rate: 0.80, pitch: 0.64 },
-      { name: "DAMON SALVATORE", origin: "The Vampire Diaries // Purple", color: "#b266ff", desc: "Nice-guy truths, waiting for the right partner, avoiding friend-zone & traps.", rate: 0.88, pitch: 0.70 },
-      { name: "DEXTER MORGAN", origin: "Dexter // Crimson Red", color: "#dc143c", desc: "Social masking, urge restraint, detachment + optional Dark Passenger.", rate: 0.78, pitch: 0.66 },
-      { name: "TYLER DURDEN", origin: "Fight Club // Light Pink", color: "#ff9ce6", desc: "Charisma, directness, stripping comfort and hesitation.", rate: 0.85, pitch: 0.68 },
-      { name: "DON FRYE", origin: "Ex-UFC / MMA Veteran // Dark Purple", color: "#7a39c9", desc: "Fighting mechanics, stance, conditioning, combat resilience.", rate: 0.80, pitch: 0.62 },
-      { name: "ZORRO", origin: "Fictional Novel Character // Dark Red", color: "#9e1424", desc: "Romance, charm, intrigue, poise, action and pleasure.", rate: 0.87, pitch: 0.74 },
-      { name: "STEVE ROGERS", origin: "Marvel: Captain America // Dark Blue", color: "#2b6cb0", desc: "Gentlemanly conduct, mental fortitude, soldier's discipline and honor.", rate: 0.84, pitch: 0.70 },
-      { name: "JAMES BOND", origin: "007 // Midnight Steel", color: "#7c98b3", desc: "Composure, tailoring, situational reading, dry wit, operating calmly under pressure.", rate: 0.84, pitch: 0.68 },
-      { name: "ALEXIOS", origin: "Assassin's Creed Odyssey // Spartan Bronze", color: "#c98a3b", desc: "Spartan grit, freedom, durability, curiosity, adaptability on land and sea.", rate: 0.86, pitch: 0.64 }
-    ];
-
-    const DARK = [
-      { name: "BAY HARBOR BUTCHER", origin: "Dexter // Dark Crimson", color: "#9b0014", desc: "Cold pattern recognition, strict ritual, zero sloppy mistakes.", rate: 0.76, pitch: 0.60 },
-      { name: "VIGILANTE", origin: "Adrian Chase // Vigilante Yellow", color: "#d4d925", desc: "Deadpan focus, blunt logic, zero hesitation, chaotic loyalty.", rate: 0.90, pitch: 0.72 },
-      { name: "THE TERROR MASK", origin: "Splatterhouse // Bone & Rust", color: "#b83227", desc: "Raw survival drive, primal grit, relentless forward pressure.", rate: 0.74, pitch: 0.56 },
-      { name: "BULLSEYE", origin: "Daredevil: Born Again // Graphite", color: "#4f5d75", desc: "Pinpoint precision, spatial geometry, obsessive focus, calm threat.", rate: 0.80, pitch: 0.62 },
-      { name: "DEADPOOL", origin: "Marvel // Crimson & Black", color: "#e11d48", desc: "Fourth-wall wit, self-aware chaos, relentless deflection and humor.", rate: 0.94, pitch: 0.76 }
-    ];
-
-    const btn = document.getElementById("dark-btn");
-    if (!btn) return;
-
-    let darkOn = false;
-    let dIdx = 0;
-    let dDeg = 0;
-
-    function paint(m, i, deg) {
-      document.documentElement.style.setProperty("--accent", m.color);
-      document.documentElement.style.setProperty("--glow", m.color + "66");
-      const wheel = document.getElementById("wheel");
-      if (wheel) wheel.style.transform = "rotate(" + deg + "deg)";
-      const num = document.getElementById("wheel-num");
-      if (num) num.textContent = String(i + 1).padStart(2, "0");
-      const name = document.getElementById("mode-name");
-      if (name) name.textContent = m.name;
-      const origin = document.getElementById("mode-origin");
-      if (origin) origin.textContent = m.origin;
-      const desc = document.getElementById("mode-desc");
-      if (desc) desc.textContent = m.desc;
-    }
-
-    function stepDark(dir) {
-      const list = darkOn ? DARK : STANDARD;
-      dIdx = (dIdx + dir + list.length) % list.length;
-      dDeg += dir * (360 / list.length);
-      paint(list[dIdx], dIdx, dDeg);
-    }
-
-    btn.addEventListener("click", function () {
-      darkOn = !darkOn;
-      dIdx = 0;
-      dDeg = 0;
-      btn.textContent = darkOn ? "DARK: ON" : "DARK: OFF";
-      btn.style.background = darkOn ? "#ff3b5c" : "#111";
-      btn.style.color = darkOn ? "#000" : "#ff3b5c";
-      const list = darkOn ? DARK : STANDARD;
-      paint(list[0], 0, 0);
-    });
-
-    // When DARK is ON, intercept wheel & arrows so they cycle the 5 Dark modes
-    ["prev-btn", "next-btn", "wheel"].forEach(function (id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener("click", function (e) {
-        if (!darkOn) return;
-        e.stopImmediatePropagation();
-        stepDark(id === "prev-btn" ? -1 : 1);
-      }, true);
-    });
-  })();
-</script>
-
-
-</body>
-</html>
-
-
-
+        const notes = darkOn
+          ? [49, 49, 55, 58.27, 49, 65.41, 58.27, 51.91]
+          : [55, 55, 65.41, 73.42, 55, 82.41, 73.42, 
